@@ -1,47 +1,26 @@
 import React, { useState } from 'react';
-import {
-  ArrowRight,
-  BookOpen,
-  Calendar,
-  CheckCircle2,
-  Circle,
-  Clock,
-  GraduationCap,
-  Layers,
-  RotateCcw,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle } from 'lucide-react';
 import { ROADMAP_DAYS } from '../../data/roadmapData';
 import { useApp } from '../../context/AppContext';
 import { RoadmapCategory, RoadmapTask } from '../../types';
 import { addDays, formatDisplayDate } from '../../utils/date';
 
-const CATEGORY_META: Record<
-  RoadmapCategory,
-  { label: string; badgeClass: string; icon: React.ReactNode }
-> = {
+const CATEGORY_META: Record<RoadmapCategory, { label: string; dotColor: string }> = {
   vocab: {
     label: 'Từ vựng',
-    badgeClass:
-      'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300',
-    icon: <Layers className="w-3.5 h-3.5" />,
+    dotColor: 'var(--accent)',
   },
   grammar: {
     label: 'Ngữ pháp',
-    badgeClass:
-      'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
-    icon: <BookOpen className="w-3.5 h-3.5" />,
+    dotColor: 'var(--positive)',
   },
   skills: {
     label: '4 Kỹ năng',
-    badgeClass:
-      'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300',
-    icon: <GraduationCap className="w-3.5 h-3.5" />,
+    dotColor: 'var(--warning)',
   },
   review: {
     label: 'Ôn tập SRS',
-    badgeClass:
-      'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300',
-    icon: <RotateCcw className="w-3.5 h-3.5" />,
+    dotColor: 'var(--text-muted)',
   },
 };
 
@@ -64,25 +43,25 @@ export const RoadmapView: React.FC = () => {
     if (tab === 'vocab') {
       if (mode === 'srs') {
         return dueWordsToday.length > 0
-          ? `Hiện có ${dueWordsToday.length} từ đến hạn ôn`
-          : 'Đã quét sạch thẻ đến hạn hôm nay';
+          ? `${dueWordsToday.length} từ đến hạn ôn`
+          : 'Sạch thẻ đến hạn';
       }
       if (itemId) {
         const topicWords = allWords.filter((w) => w.topicId === itemId);
         const mastered = topicWords.filter(
           (w) => state.vocabProgress[w.id]?.status === 'mastered'
         ).length;
-        return `Tiến độ chủ đề: ${mastered}/${topicWords.length} từ đã thuộc`;
+        return `${mastered}/${topicWords.length} từ thuộc`;
       }
     }
     if (tab === 'grammar' && itemId) {
       const gp = state.grammarProgress[itemId];
       if (!gp || gp.attempts === 0) return 'Chưa làm bài tập';
-      return `Điểm cao nhất: ${gp.bestScore}%${gp.completed ? ' · Đã đạt' : ''}`;
+      return `Cao nhất ${gp.bestScore}%${gp.completed ? ' · Đã đạt' : ''}`;
     }
     if (tab === 'skills' && itemId) {
       const sp = state.skillProgress[itemId];
-      if (sp?.mastered) return 'Đã đánh dấu nắm vững';
+      if (sp?.mastered) return 'Đã nắm vững';
     }
     return null;
   };
@@ -91,10 +70,8 @@ export const RoadmapView: React.FC = () => {
     const days = ROADMAP_DAYS.filter((d) => d.week === week);
     return (
       <div className="space-y-2">
-        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          {title}
-        </div>
-        <div className="grid grid-cols-7 gap-1.5">
+        <div className="text-xs font-medium text-[var(--text-secondary)]">{title}</div>
+        <div className="grid grid-cols-7 gap-2">
           {days.map((d) => {
             const doneCount = d.tasks.filter(
               (t) => state.roadmapCompletedTasks[t.id]
@@ -107,34 +84,28 @@ export const RoadmapView: React.FC = () => {
               <button
                 key={d.day}
                 onClick={() => setSelectedDay(d.day)}
-                className={`relative rounded-xl p-2 text-center border transition-all cursor-pointer ${
+                className={`relative rounded-lg p-2 text-center border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                     : isAllDone
-                    ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300'
-                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-300 dark:hover:border-indigo-700 text-slate-700 dark:text-slate-200'
+                    ? 'border-[var(--border-hairline)] bg-[var(--positive-soft)] text-[var(--text-primary)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-card)] hover:border-[var(--border-strong)] text-[var(--text-secondary)]'
                 }`}
               >
                 {isToday && (
                   <span
                     title="Ngày hôm nay"
-                    className={`absolute -top-1.5 left-1/2 -translate-x-1/2 px-1.5 py-0.2 rounded-full text-[9px] font-bold uppercase ${
-                      isSelected
-                        ? 'bg-amber-400 text-slate-900'
-                        : 'bg-indigo-600 text-white'
-                    }`}
-                  >
-                    Nay
-                  </span>
+                    className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent)]"
+                  />
                 )}
-                <div className="text-xs font-bold mt-0.5">N{d.day}</div>
+                <div className="text-xs font-mono font-medium tabular-nums">N{d.day}</div>
                 <div
-                  className={`text-[10px] mt-0.5 ${
+                  className={`text-xs font-mono tabular-nums mt-0.5 ${
                     isSelected
-                      ? 'text-indigo-100'
+                      ? 'text-[var(--accent)]'
                       : isAllDone
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-400'
+                      ? 'text-[var(--positive)]'
+                      : 'text-[var(--text-muted)]'
                   }`}
                 >
                   {doneCount}/{d.tasks.length}
@@ -152,66 +123,61 @@ export const RoadmapView: React.FC = () => {
   ).length;
 
   return (
-    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs">
+    <section className="ui-card rounded-xl p-5 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            Lộ trình ôn thi cấp tốc 14 ngày
+          <h2 className="text-lg font-medium text-[var(--text-primary)]">
+            Lộ trình ôn thi 14 ngày
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Chọn từng ngày để xem nhiệm vụ và chuyển thẳng tới bài học tương ứng.
+          <p className="text-sm text-[var(--text-secondary)] mt-0.5">
+            Chọn từng ngày để xem nhiệm vụ và chuyển thẳng tới bài học tương ứng
           </p>
         </div>
         {selectedDay !== currentRoadmapDay && (
           <button
             onClick={() => setSelectedDay(currentRoadmapDay)}
-            className="self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900 transition-colors cursor-pointer"
+            className="ui-btn-secondary self-start sm:self-auto h-8 text-xs font-medium px-3 rounded-lg cursor-pointer"
           >
-            Quay về Hôm nay (Ngày {currentRoadmapDay})
+            Về hôm nay (Ngày {currentRoadmapDay})
           </button>
         )}
       </div>
 
       {/* 14-day selector */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {renderWeekGrid(1, 'Tuần 1 (Ngày 1–7): Xây nền Từ vựng, Ngữ pháp & Nghe/Đọc')}
-        {renderWeekGrid(2, 'Tuần 2 (Ngày 8–14): Bứt tốc Writing, Speaking & Tổng duyệt')}
+        {renderWeekGrid(1, 'Tuần 1 (Ngày 1–7) · Xây nền Từ vựng, Ngữ pháp & Nghe/Đọc')}
+        {renderWeekGrid(2, 'Tuần 2 (Ngày 8–14) · Bứt tốc Writing, Speaking & Tổng duyệt')}
       </div>
 
       {/* Selected Day Card */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="ui-raised rounded-xl p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-mono font-medium tabular-nums text-[var(--accent)]">
                 Ngày {dayPlan.day}/14
               </span>
               {dayPlan.day === currentRoadmapDay && (
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
-                  Mục tiêu hôm nay
-                </span>
+                <span className="text-[var(--text-primary)] font-medium">· Hôm nay</span>
               )}
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                {formatDisplayDate(dayDateStr)} · {dayPlan.phaseLabel}
+              <span className="text-[var(--text-muted)]">
+                · {formatDisplayDate(dayDateStr)} · {dayPlan.phaseLabel}
               </span>
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">
+            <h3 className="text-base font-medium text-[var(--text-primary)] mt-1">
               {dayPlan.focusTitle}
             </h3>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 shrink-0">
-            <span className="flex items-center gap-1">
-              <Clock className="w-4 h-4" />~{dayPlan.totalMinutes} phút
-            </span>
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
+          <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-[var(--text-muted)] shrink-0">
+            <span>{dayPlan.totalMinutes}p</span>
+            <span className="text-[var(--text-primary)] font-medium">
               {completedInDay}/{dayPlan.tasks.length} hoàn thành
             </span>
           </div>
         </div>
 
         {/* Tasks */}
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {dayPlan.tasks.map((task) => {
             const done = Boolean(state.roadmapCompletedTasks[task.id]);
             const cat = CATEGORY_META[task.category];
@@ -220,52 +186,52 @@ export const RoadmapView: React.FC = () => {
             return (
               <div
                 key={task.id}
-                className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border transition-all ${
+                className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border transition-colors ${
                   done
-                    ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/60'
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                    ? 'bg-[var(--positive-soft)] border-[var(--border-hairline)]'
+                    : 'bg-[var(--bg-card)] border-[var(--border-hairline)]'
                 }`}
               >
                 <div className="flex items-start gap-3">
                   <button
                     onClick={() => toggleRoadmapTask(task.id)}
                     aria-label={`Đánh dấu hoàn thành ${task.title}`}
-                    className="mt-0.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer shrink-0"
+                    className="mt-0.5 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer shrink-0"
                   >
                     {done ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <CheckCircle2 className="w-4 h-4 text-[var(--positive)]" />
                     ) : (
-                      <Circle className="w-5 h-5" />
+                      <Circle className="w-4 h-4" />
                     )}
                   </button>
                   <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${cat.badgeClass}`}
-                      >
-                        {cat.icon}
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
+                        <span
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: cat.dotColor }}
+                        />
                         {cat.label}
                       </span>
-                      <span className="text-xs text-slate-400 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
+                      <span className="font-mono tabular-nums text-[var(--text-muted)]">
                         {task.minutes}p
                       </span>
                       {liveHint && (
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                          {liveHint}
+                        <span className="font-mono text-[var(--text-muted)]">
+                          · {liveHint}
                         </span>
                       )}
                     </div>
                     <h4
-                      className={`text-sm font-semibold ${
+                      className={`text-sm font-medium ${
                         done
-                          ? 'line-through text-slate-500 dark:text-slate-400'
-                          : 'text-slate-900 dark:text-white'
+                          ? 'line-through text-[var(--text-muted)]'
+                          : 'text-[var(--text-primary)]'
                       }`}
                     >
                       {task.title}
                     </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                       {task.description}
                     </p>
                   </div>
@@ -273,7 +239,7 @@ export const RoadmapView: React.FC = () => {
 
                 <button
                   onClick={() => navigateTo(task.targetNav)}
-                  className="self-end sm:self-center shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
+                  className="ui-btn-secondary self-end sm:self-center shrink-0 h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium cursor-pointer"
                 >
                   Học ngay
                   <ArrowRight className="w-3.5 h-3.5" />

@@ -17,7 +17,7 @@ export function buildDefaultState(): AppState {
       startDate: today,
       examDate: addDays(today, 13), // 14 ngày tính cả hôm nay (ngày 1..14)
       dailyVocabGoal: 12,
-      showDragon: true,
+      showDragon: false,
     },
     vocabProgress: {},
     customWords: [],

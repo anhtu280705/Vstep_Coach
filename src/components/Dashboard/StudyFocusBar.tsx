@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, Pause, Play, RotateCcw, Zap } from 'lucide-react';
+import { Clock, Pause, Play, RotateCcw } from 'lucide-react';
 
 interface StudyFocusBarProps {
   dayNumber: number;
@@ -10,7 +10,7 @@ interface StudyFocusBarProps {
 const FOCUS_PRESETS = [
   { label: '25p · Pomodoro', seconds: 25 * 60 },
   { label: '50p · Chặng sâu', seconds: 50 * 60 },
-  { label: '120p · Ca đầy 2h', seconds: 120 * 60 },
+  { label: '120p · Ca 2 tiếng', seconds: 120 * 60 },
 ];
 
 export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
@@ -18,7 +18,7 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
   doneMinutes,
   totalMinutes,
 }) => {
-  const [presetIdx, setPresetIdx] = useState(2); // Default to 120m (2 hours)
+  const [presetIdx, setPresetIdx] = useState(2);
   const [secondsLeft, setSecondsLeft] = useState(FOCUS_PRESETS[2].seconds);
   const [running, setRunning] = useState(false);
 
@@ -50,35 +50,34 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
       : 0;
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-      {/* Left: Daily 2-hour minutes progress */}
+    <div className="ui-card rounded-xl p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+      {/* Left: Daily minutes progress */}
       <div className="lg:col-span-5 space-y-2">
-        <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
-            <Clock className="w-4 h-4 text-indigo-500" />
-            Thời lượng học hôm nay (Ngày {dayNumber}/14)
+        <div className="flex items-center justify-between text-xs">
+          <span className="flex items-center gap-2 font-medium text-[var(--text-secondary)]">
+            <Clock className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+            Thời lượng học ngày {dayNumber}/14
           </span>
-          <span className="text-indigo-600 dark:text-indigo-400">
-            {doneMinutes} / {totalMinutes} phút ({timePct}%)
+          <span className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
+            {doneMinutes}/{totalMinutes}p ({timePct}%)
           </span>
         </div>
-        <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+        <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300"
-            style={{ width: `${timePct}%` }}
+            className="h-full w-full bg-[var(--accent)] transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+            style={{ transform: `scaleX(${timePct / 100})` }}
           />
         </div>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-          Gợi ý chia 2 tiếng/ngày: 35p Từ vựng + 25p Ngữ pháp + 25p Kỹ năng + 35p Thực chiến & Speed Quiz.
+        <p className="text-xs text-[var(--text-muted)]">
+          Gợi ý chia 2 tiếng: 35p Từ vựng · 25p Ngữ pháp · 25p Kỹ năng · 35p Thực chiến
         </p>
       </div>
 
       {/* Right: Focus Timer */}
-      <div className="lg:col-span-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 lg:pl-4 lg:border-l border-slate-200 dark:border-slate-800">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
-            <Zap className="w-4 h-4 text-amber-500" />
-            Đồng hồ tập trung 2 tiếng
+      <div className="lg:col-span-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 lg:pl-5 lg:border-l border-[var(--border-hairline)]">
+        <div className="space-y-2">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">
+            Đồng hồ tập trung
           </div>
           <div className="flex flex-wrap gap-1.5">
             {FOCUS_PRESETS.map((p, idx) => (
@@ -89,10 +88,10 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
                   setSecondsLeft(p.seconds);
                   setRunning(false);
                 }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors ${
+                className={`h-8 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                   presetIdx === idx
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    ? 'ui-active-row border border-[var(--border-strong)]'
+                    : 'bg-transparent border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]'
                 }`}
               >
                 {p.label}
@@ -101,19 +100,19 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-center">
+        <div className="flex items-center gap-2.5 self-start sm:self-center">
           <span
-            className={`font-mono text-2xl font-extrabold tracking-tight ${
+            className={`font-mono text-2xl font-medium tabular-nums ${
               secondsLeft === 0
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-slate-900 dark:text-white'
+                ? 'text-[var(--positive)]'
+                : 'text-[var(--text-primary)]'
             }`}
           >
             {formatted}
           </span>
           <button
             onClick={() => setRunning((r) => !r)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+            className="ui-btn-primary h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-medium cursor-pointer"
           >
             {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             {running ? 'Tạm dừng' : 'Bắt đầu'}
@@ -124,7 +123,7 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
               setSecondsLeft(FOCUS_PRESETS[presetIdx].seconds);
             }}
             title="Đặt lại đồng hồ"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="ui-btn-secondary h-9 w-9 inline-flex items-center justify-center rounded-lg text-[var(--text-secondary)] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>

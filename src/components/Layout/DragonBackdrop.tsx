@@ -33,7 +33,7 @@ function lerp(a: number, b: number, t: number): number {
 function buildWaypoints(width: number, height: number): Point[] {
   const waypoints: Point[] = [];
   const cards = Array.from(
-    document.querySelectorAll<HTMLElement>('main .rounded-2xl')
+    document.querySelectorAll<HTMLElement>('main .ui-card, main .rounded-2xl')
   );
 
   const visibleRects = cards

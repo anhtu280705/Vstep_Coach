@@ -67,7 +67,7 @@ export const WritingPracticePad: React.FC<WritingPracticePadProps> = ({
     <div className="space-y-4">
       {/* Sample Prompts Selector */}
       {prompts.length > 0 && activePrompt && (
-        <div className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 p-4 space-y-3">
+        <div className="ui-raised rounded-xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
               {prompts.map((p, idx) => {
@@ -75,6 +75,7 @@ export const WritingPracticePad: React.FC<WritingPracticePadProps> = ({
                   guideId === 'writing-task2-opinion' && p.title.includes(':')
                     ? p.title.split(':')[0].trim()
                     : `Đề ${idx + 1}`;
+                const active = selectedPromptIdx === idx;
                 return (
                   <button
                     key={p.id}
@@ -83,10 +84,10 @@ export const WritingPracticePad: React.FC<WritingPracticePadProps> = ({
                       setSelectedPromptIdx(idx);
                       setShowOutline(false);
                     }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
-                      selectedPromptIdx === idx
-                        ? 'bg-amber-500 text-white'
-                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                    className={`h-8 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors border ${
+                      active
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     {shortLabel}
@@ -98,39 +99,39 @@ export const WritingPracticePad: React.FC<WritingPracticePadProps> = ({
             <button
               type="button"
               onClick={() => setShowOutline((o) => !o)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
             >
               <Lightbulb className="w-3.5 h-3.5" />
               {showOutline ? 'Ẩn gợi ý dàn ý' : 'Xem gợi ý dàn ý & Từ vựng'}
             </button>
           </div>
 
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-400">
+          <div className="ui-card rounded-lg p-4 space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent)]">
               <FileText className="w-3.5 h-3.5" />
               {activePrompt.title}
             </div>
-            <p className="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">
+            <p className="text-sm text-[var(--text-primary)] leading-relaxed">
               {activePrompt.promptText}
             </p>
           </div>
 
           {showOutline && (
-            <div className="rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 p-3.5 space-y-2 text-xs">
-              <div className="font-bold text-slate-800 dark:text-slate-200">
-                Gợi ý dàn ý nhanh:
+            <div className="ui-card rounded-lg p-3.5 space-y-2 text-xs">
+              <div className="font-medium text-[var(--text-primary)]">
+                Gợi ý dàn ý nhanh
               </div>
-              <ul className="space-y-1 list-disc pl-4 text-slate-600 dark:text-slate-300">
+              <ul className="space-y-1 list-disc pl-4 text-[var(--text-secondary)]">
                 {activePrompt.outlineHints.map((h, i) => (
                   <li key={i}>{h}</li>
                 ))}
               </ul>
               <div className="pt-1 flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-slate-500">Từ vựng gợi ý:</span>
+                <span className="font-medium text-[var(--text-muted)]">Từ vựng gợi ý:</span>
                 {activePrompt.suggestedVocab.map((v) => (
                   <span
                     key={v}
-                    className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-medium"
+                    className="px-2 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-primary)] font-mono text-xs"
                   >
                     {v}
                   </span>
@@ -142,18 +143,16 @@ export const WritingPracticePad: React.FC<WritingPracticePadProps> = ({
       )}
 
       {/* Writing Pad */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-3">
+      <div className="ui-raised rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200">
-            <PenLine className="w-4 h-4 text-indigo-500" />
-            Khung luyện viết thực chiến (Tự động lưu nháp)
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+            <PenLine className="w-4 h-4 text-[var(--accent)]" />
+            Khung luyện viết thực chiến (tự động lưu nháp)
           </div>
 
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
-              reachedTarget
-                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+            className={`inline-flex items-center gap-1.5 text-xs font-mono font-medium tabular-nums ${
+              reachedTarget ? 'text-[var(--positive)]' : 'text-[var(--text-secondary)]'
             }`}
           >
             {reachedTarget && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -161,12 +160,12 @@ export const WritingPracticePad: React.FC<WritingPracticePadProps> = ({
           </span>
         </div>
 
-        <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div className="w-full h-1.5 rounded-full bg-[var(--bg-card)] overflow-hidden">
           <div
-            className={`h-full transition-all duration-200 ${
-              reachedTarget ? 'bg-emerald-500' : 'bg-indigo-500'
+            className={`h-full w-full transition-transform duration-200 ease-[var(--ease-out)] origin-left ${
+              reachedTarget ? 'bg-[var(--positive)]' : 'bg-[var(--accent)]'
             }`}
-            style={{ width: `${pct}%` }}
+            style={{ transform: `scaleX(${pct / 100})` }}
           />
         </div>
 
@@ -174,25 +173,25 @@ export const WritingPracticePad: React.FC<WritingPracticePadProps> = ({
           rows={9}
           value={text}
           onChange={(e) => handleChange(e.target.value)}
-          placeholder={`Bấm giờ phía trên và viết bài tiếng Anh của bạn tại đây (Mục tiêu tối thiểu ${targetWords} từ)...`}
-          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          placeholder={`Bấm giờ phía trên và viết bài tiếng Anh tại đây (mục tiêu tối thiểu ${targetWords} từ)`}
+          className="ui-input w-full px-4 py-3 text-sm leading-relaxed"
         />
 
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="text-slate-500 dark:text-slate-400">
+          <span className="text-[var(--text-muted)]">
             {reachedTarget
-              ? 'Đã đạt chuẩn độ dài tối thiểu VSTEP — hãy rà lỗi ngữ pháp & từ nối.'
-              : `Cần thêm ít nhất ${targetWords - wordCount} từ để đạt chuẩn.`}
+              ? 'Đã đạt chuẩn độ dài tối thiểu VSTEP — rà soát lại ngữ pháp & từ nối'
+              : `Cần thêm ít nhất ${targetWords - wordCount} từ để đạt chuẩn`}
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={!text.trim()}
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+              className="ui-btn-secondary h-8 inline-flex items-center gap-1.5 px-3 rounded-lg font-medium disabled:opacity-40 cursor-pointer"
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                <Check className="w-3.5 h-3.5 text-[var(--positive)]" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
@@ -202,7 +201,7 @@ export const WritingPracticePad: React.FC<WritingPracticePadProps> = ({
               type="button"
               disabled={!text}
               onClick={() => handleChange('')}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 font-semibold disabled:opacity-40 cursor-pointer"
+              className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-[var(--negative)] hover:bg-[var(--negative-soft)] font-medium disabled:opacity-40 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Xóa nháp

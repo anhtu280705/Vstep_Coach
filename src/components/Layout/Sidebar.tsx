@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   BookOpen,
-  CalendarClock,
   Cloud,
   Compass,
   GraduationCap,
@@ -10,8 +9,8 @@ import {
   Menu,
   Moon,
   Settings,
-  Sparkles,
   Sun,
+  Wind,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -21,33 +20,33 @@ import { TabId } from '../../types';
 const NAV_ITEMS: { id: TabId; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
     id: 'dashboard',
-    label: 'Hôm nay & Lộ trình 14 ngày',
+    label: 'Lộ trình 14 ngày',
     shortLabel: 'Lộ trình',
-    icon: <Compass className="w-5 h-5" />,
+    icon: <Compass className="w-4 h-4 shrink-0" />,
   },
   {
     id: 'vocab',
     label: 'Từ vựng Flashcard',
     shortLabel: 'Từ vựng',
-    icon: <Layers className="w-5 h-5" />,
+    icon: <Layers className="w-4 h-4 shrink-0" />,
   },
   {
     id: 'grammar',
     label: 'Ngữ pháp B1–B2',
     shortLabel: 'Ngữ pháp',
-    icon: <BookOpen className="w-5 h-5" />,
+    icon: <BookOpen className="w-4 h-4 shrink-0" />,
   },
   {
     id: 'skills',
-    label: 'Chiến thuật 4 Kỹ năng',
+    label: '4 Kỹ năng VSTEP',
     shortLabel: '4 Kỹ năng',
-    icon: <GraduationCap className="w-5 h-5" />,
+    icon: <GraduationCap className="w-4 h-4 shrink-0" />,
   },
   {
     id: 'settings',
     label: 'Cài đặt & Sao lưu',
     shortLabel: 'Cài đặt',
-    icon: <Settings className="w-5 h-5" />,
+    icon: <Settings className="w-4 h-4 shrink-0" />,
   },
 ];
 
@@ -75,7 +74,7 @@ export const Sidebar: React.FC = () => {
     daysUntilExam > 0
       ? `Còn ${daysUntilExam} ngày`
       : daysUntilExam === 0
-      ? 'Hôm nay thi!'
+      ? 'Hôm nay thi'
       : 'Đã qua ngày thi';
 
   const handleSelect = (id: TabId) => {
@@ -85,40 +84,39 @@ export const Sidebar: React.FC = () => {
 
   const renderSidebarBody = () => (
     <div className="flex flex-col h-full justify-between p-4">
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Brand */}
         <div className="flex items-center gap-3 px-2 pt-1">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 font-bold text-lg">
+          <div className="w-8 h-8 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-sm shrink-0">
             V
           </div>
-          <div>
-            <h1 className="font-bold text-slate-900 dark:text-white leading-tight text-base">
+          <div className="min-w-0">
+            <div className="font-semibold text-[var(--text-primary)] leading-tight text-base">
               VSTEP Coach
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Mục tiêu B1–B2 · 14 ngày</p>
+            </div>
+            <p className="text-xs text-[var(--text-muted)]">Mục tiêu B1–B2 · 14 ngày</p>
           </div>
         </div>
 
         {/* Countdown card */}
-        <div className="rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/70 p-3.5 space-y-2">
-          <div className="flex items-center justify-between text-xs font-medium text-indigo-700 dark:text-indigo-300">
-            <span className="flex items-center gap-1.5">
-              <CalendarClock className="w-4 h-4" />
-              Đếm ngược kỳ thi
+        <div className="ui-card rounded-xl p-3 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[var(--text-secondary)] font-mono tabular-nums">
+              Ngày {currentRoadmapDay}/14
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white font-semibold">
+            <span className="font-mono font-medium tabular-nums text-[var(--accent)]">
               {countdownBadge}
             </span>
           </div>
-          <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
-            <span>Lộ trình: Ngày {currentRoadmapDay}/14</span>
-            <span className="font-semibold">{roadmapCompletionPercent}%</span>
-          </div>
-          <div className="w-full h-1.5 rounded-full bg-indigo-200/70 dark:bg-indigo-900 overflow-hidden">
+          <div className="w-full h-1 rounded-full bg-[var(--bg-raised)] overflow-hidden">
             <div
-              className="h-full bg-indigo-600 dark:bg-indigo-400 transition-all duration-300"
-              style={{ width: `${roadmapCompletionPercent}%` }}
+              className="h-full w-full bg-[var(--accent)] transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+              style={{ transform: `scaleX(${roadmapCompletionPercent / 100})` }}
             />
+          </div>
+          <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+            <span>Tiến độ lộ trình</span>
+            <span className="font-mono tabular-nums">{roadmapCompletionPercent}%</span>
           </div>
         </div>
 
@@ -130,84 +128,84 @@ export const Sidebar: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                className={`w-full h-9 flex items-center justify-between gap-3 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/25'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                    ? 'ui-active-row border border-[var(--border-hairline)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] border border-transparent'
                 }`}
               >
-                <span className="flex items-center gap-3">
-                  {item.icon}
-                  <span>{item.label}</span>
-                </span>
-                {item.id === 'vocab' && dueWordsToday.length > 0 && (
+                <span className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300'
-                    }`}
+                    className={
+                      active ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
+                    }
                   >
-                    {dueWordsToday.length}
+                    {item.icon}
                   </span>
-                )}
+                  <span className="truncate">{item.label}</span>
+                </span>
+                <span className="flex items-center gap-2 shrink-0">
+                  {item.id === 'vocab' && dueWordsToday.length > 0 && (
+                    <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                      {dueWordsToday.length}
+                    </span>
+                  )}
+                  {active && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                  )}
+                </span>
               </button>
             );
           })}
         </nav>
       </div>
 
-      {/* Bottom toggles: Account + Dragon companion + Theme */}
-      <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-1">
+      {/* Bottom utility toggles */}
+      <div className="pt-3 border-t border-[var(--border-hairline)] space-y-1">
         <button
           onClick={() => {
             setAuthModalOpen(true);
             setMobileOpen(false);
           }}
-          className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+          className="w-full h-9 flex items-center justify-between px-3 rounded-lg text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
         >
           <span className="flex items-center gap-2.5 min-w-0">
             {user ? (
-              <Cloud className="w-4 h-4 text-emerald-500 shrink-0" />
+              <Cloud className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
             ) : (
-              <LogIn className="w-4 h-4 text-indigo-500 shrink-0" />
+              <LogIn className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
             )}
             <span className="truncate">
               {user ? user.email?.split('@')[0] : 'Đăng nhập / Đồng bộ'}
             </span>
           </span>
-          <span
-            className={`text-[11px] px-2 py-0.5 rounded-md font-semibold shrink-0 ${
-              user
-                ? syncStatus === 'error'
-                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-                  : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-            }`}
-          >
-            {user ? (syncStatus === 'syncing' ? 'Sync...' : 'Cloud') : 'Mở'}
+          <span className="flex items-center gap-1.5 text-xs font-mono text-[var(--text-muted)] shrink-0">
+            {user && (
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  syncStatus === 'error'
+                    ? 'bg-[var(--negative)]'
+                    : 'bg-[var(--positive)]'
+                }`}
+              />
+            )}
+            <span>{user ? (syncStatus === 'syncing' ? 'Sync' : 'Cloud') : 'Mở'}</span>
           </span>
         </button>
 
         <button
           onClick={() => updateSettings({ showDragon: !state.settings.showDragon })}
-          className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+          className="w-full h-9 flex items-center justify-between px-3 rounded-lg text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
         >
           <span className="flex items-center gap-2.5">
-            <Sparkles
-              className={`w-4 h-4 ${
-                state.settings.showDragon
-                  ? 'text-indigo-500 dark:text-indigo-400'
-                  : 'text-slate-400'
-              }`}
-            />
+            <Wind className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
             <span>Rồng đồng hành</span>
           </span>
           <span
-            className={`text-xs px-2 py-0.5 rounded-md font-semibold ${
+            className={`text-xs font-mono ${
               state.settings.showDragon
-                ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                ? 'text-[var(--accent)]'
+                : 'text-[var(--text-muted)]'
             }`}
           >
             {state.settings.showDragon ? 'Bật' : 'Tắt'}
@@ -216,14 +214,18 @@ export const Sidebar: React.FC = () => {
 
         <button
           onClick={toggleTheme}
-          className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+          className="w-full h-9 flex items-center justify-between px-3 rounded-lg text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
         >
           <span className="flex items-center gap-2.5">
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-            <span>{isDark ? 'Chế độ Sáng' : 'Chế độ Tối'}</span>
+            {isDark ? (
+              <Sun className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+            ) : (
+              <Moon className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+            )}
+            <span>Giao diện</span>
           </span>
-          <span className="text-xs px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-            {isDark ? 'Dark' : 'Light'}
+          <span className="text-xs font-mono text-[var(--text-muted)]">
+            {isDark ? 'Tối' : 'Sáng'}
           </span>
         </button>
       </div>
@@ -233,48 +235,50 @@ export const Sidebar: React.FC = () => {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block relative z-20 w-72 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 h-screen">
+      <aside className="hidden lg:block relative z-20 w-64 shrink-0 border-r border-[var(--border-hairline)] bg-[var(--bg-sidebar)] sticky top-0 h-screen">
         {renderSidebarBody()}
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+      <header className="lg:hidden sticky top-0 z-30 bg-[var(--bg-sidebar)] border-b border-[var(--border-hairline)] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-sm">
+          <div className="w-7 h-7 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-xs">
             V
           </div>
-          <div>
-            <span className="font-bold text-slate-900 dark:text-white text-sm">VSTEP Coach</span>
-            <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-medium">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-[var(--text-primary)] text-sm">
+              VSTEP Coach
+            </span>
+            <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
               Ngày {currentRoadmapDay}/14
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
             onClick={() => setAuthModalOpen(true)}
             aria-label="Tài khoản và đồng bộ"
-            className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] cursor-pointer"
           >
             {user ? (
-              <Cloud className="w-5 h-5 text-emerald-500" />
+              <Cloud className="w-4 h-4 text-[var(--positive)]" />
             ) : (
-              <LogIn className="w-5 h-5 text-indigo-500" />
+              <LogIn className="w-4 h-4" />
             )}
           </button>
           <button
             onClick={toggleTheme}
             aria-label="Đổi giao diện Sáng/Tối"
-            className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] cursor-pointer"
           >
-            {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Mở menu"
-            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-2 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-raised)] cursor-pointer"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </header>
@@ -283,33 +287,34 @@ export const Sidebar: React.FC = () => {
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40 flex">
           <div
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/50"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative w-72 max-w-[85vw] bg-white dark:bg-slate-900 h-full shadow-2xl z-50">
+          <div
+            className="relative w-64 max-w-[85vw] bg-[var(--bg-sidebar)] border-r border-[var(--border-hairline)] h-full z-50"
+            style={{ boxShadow: 'var(--shadow-float)' }}
+          >
             {renderSidebarBody()}
           </div>
         </div>
       )}
 
       {/* Mobile Bottom Nav */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 px-1 py-1.5">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-sidebar)] border-t border-[var(--border-hairline)] grid grid-cols-5 px-1 py-1.5">
         {NAV_ITEMS.map((item) => {
           const active = activeTab === item.id;
           return (
             <button
               key={item.id}
               onClick={() => handleSelect(item.id)}
-              className={`relative flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium ${
-                active
-                  ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-500 dark:text-slate-400'
+              className={`relative flex flex-col items-center justify-center py-1 rounded-lg text-xs font-medium cursor-pointer ${
+                active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
               }`}
             >
               {item.icon}
               <span className="mt-0.5 truncate max-w-full px-1">{item.shortLabel}</span>
               {item.id === 'vocab' && dueWordsToday.length > 0 && (
-                <span className="absolute top-0.5 right-3 w-2 h-2 rounded-full bg-amber-500" />
+                <span className="absolute top-1 right-3 w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
               )}
             </button>
           );

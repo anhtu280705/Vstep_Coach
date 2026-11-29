@@ -22,21 +22,17 @@ const AuthModal = lazy(() =>
 );
 
 const TabFallback: React.FC = () => (
-  <div className="flex items-center justify-center py-20 text-sm text-slate-400 dark:text-slate-500">
+  <div className="flex items-center justify-center py-20 text-sm text-[var(--text-muted)]">
     Đang tải...
   </div>
 );
 
 const AppContent: React.FC = () => {
-  const { activeTab, state } = useApp();
+  const { activeTab } = useApp();
   const { authModalOpen } = useAuth();
 
   return (
-    <div
-      className={`relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row ${
-        state.settings.showDragon ? 'dragon-decor-active' : ''
-      }`}
-    >
+    <div className="relative min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] flex flex-col lg:flex-row">
       <DragonBackdrop />
       <Sidebar />
       {authModalOpen && (
@@ -45,7 +41,7 @@ const AppContent: React.FC = () => {
         </Suspense>
       )}
       <main className="relative z-10 flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10">
-        <div className="max-w-6xl mx-auto">
+        <div key={activeTab} className="max-w-[1440px] mx-auto ui-fade-in">
           {activeTab === 'dashboard' && <DashboardView />}
           {activeTab !== 'dashboard' && (
             <Suspense fallback={<TabFallback />}>

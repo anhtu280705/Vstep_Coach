@@ -9,7 +9,6 @@ import {
   Keyboard,
   Lightbulb,
   RotateCcw,
-  Sparkles,
   Volume2,
   XCircle,
 } from 'lucide-react';
@@ -50,10 +49,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
   );
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Multiple-choice state
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
-
-  // Typing ("Điền từ đúng nghĩa") state
   const [typedInput, setTypedInput] = useState('');
   const [typeSubmitted, setTypeSubmitted] = useState(false);
   const [typeCorrect, setTypeCorrect] = useState(false);
@@ -67,7 +63,6 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
   const isAnswered =
     currentQ?.kind === 'type' ? typeSubmitted : selectedWordId !== null;
 
-  // Reset cleanly whenever incoming words chunk changes (without resetting on background customWords sync)
   useEffect(() => {
     setActiveWords(words);
     setQuestions(buildQuizQuestions(words, allWordsRef.current));
@@ -146,7 +141,6 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
     }
   };
 
-  // Keyboard shortcuts: Enter to advance after answering, 1-4 to pick options, R to replay audio
   const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyHandlerRef.current = (e: KeyboardEvent) => {
     if (e.repeat) return;
@@ -223,13 +217,13 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
 
   if (questions.length === 0) {
     return (
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 text-center space-y-3">
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          Chưa đủ từ để tạo bài kiểm tra.
+      <div className="ui-card rounded-xl p-6 text-center space-y-3">
+        <p className="text-sm text-[var(--text-secondary)]">
+          Chưa đủ từ để tạo bài kiểm tra
         </p>
         <button
           onClick={onBack}
-          className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold cursor-pointer"
+          className="ui-btn-primary h-9 px-4 rounded-lg text-sm font-medium cursor-pointer"
         >
           Quay lại
         </button>
@@ -242,43 +236,42 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
     const scorePct = Math.round((correctCount / questions.length) * 100);
 
     return (
-      <div className="max-w-2xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+      <div className="max-w-2xl mx-auto ui-card rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-2">
           {checkpointBadge && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="text-xs font-mono text-[var(--accent)]">
               {checkpointBadge}
-            </span>
+            </div>
           )}
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <Award className="w-8 h-8" />
+          <div className="w-12 h-12 mx-auto rounded-xl bg-[var(--bg-raised)] border border-[var(--border-hairline)] text-[var(--accent)] flex items-center justify-center">
+            <Award className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-medium text-[var(--text-primary)]">
             {onContinueNextChunk
-              ? `Hoàn thành ôn tập ${activeWords.length} từ vừa học!`
-              : 'Hoàn thành bài ôn tập!'}
+              ? `Hoàn thành ôn tập ${activeWords.length} từ vừa học`
+              : 'Hoàn thành bài ôn tập'}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {title} · Trạng thái từng từ đã được lưu tự động vào lịch ôn SRS.
+          <p className="text-sm text-[var(--text-secondary)]">
+            {title} · Trạng thái từng từ đã lưu tự động vào lịch ôn SRS.
           </p>
         </div>
 
         <div className="grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-950 p-3 border border-slate-200 dark:border-slate-800">
-            <div className="text-xs text-slate-500">Điểm số</div>
-            <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+          <div className="ui-raised rounded-xl p-3">
+            <div className="text-xs text-[var(--text-muted)]">Điểm số</div>
+            <div className="text-2xl font-medium font-mono tabular-nums text-[var(--accent)] mt-1">
               {scorePct}%
             </div>
           </div>
-          <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 p-3 border border-emerald-200 dark:border-emerald-900">
-            <div className="text-xs text-emerald-700 dark:text-emerald-400">Trả lời đúng</div>
-            <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+          <div className="rounded-xl p-3 bg-[var(--positive-soft)] border border-[var(--border-hairline)]">
+            <div className="text-xs text-[var(--positive)]">Trả lời đúng</div>
+            <div className="text-2xl font-medium font-mono tabular-nums text-[var(--positive)] mt-1">
               {correctCount}
             </div>
           </div>
-          <div className="rounded-xl bg-rose-50 dark:bg-rose-950/30 p-3 border border-rose-200 dark:border-rose-900">
-            <div className="text-xs text-rose-700 dark:text-rose-400">Cần xem lại</div>
-            <div className="text-2xl font-bold text-rose-700 dark:text-rose-400">
+          <div className="rounded-xl p-3 bg-[var(--negative-soft)] border border-[var(--border-hairline)]">
+            <div className="text-xs text-[var(--negative)]">Cần xem lại</div>
+            <div className="text-2xl font-medium font-mono tabular-nums text-[var(--negative)] mt-1">
               {wrongWords.length}
             </div>
           </div>
@@ -286,23 +279,23 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
 
         {wrongWords.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Các từ làm sai trong chặng này:
+            <h3 className="text-sm font-medium text-[var(--text-primary)]">
+              Các từ làm sai trong chặng này
             </h3>
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {wrongWords.map((w) => (
                 <div
                   key={w.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20"
+                  className="flex items-center justify-between gap-3 p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--negative-soft)]"
                 >
                   <div>
-                    <div className="font-bold text-sm text-slate-900 dark:text-white">
+                    <div className="font-medium text-sm text-[var(--text-primary)]">
                       {w.word}{' '}
-                      <span className="font-mono text-xs font-normal text-slate-500">
+                      <span className="font-mono text-xs text-[var(--text-muted)]">
                         {w.ipa}
                       </span>
                     </div>
-                    <div className="text-xs text-slate-600 dark:text-slate-300">
+                    <div className="text-xs text-[var(--text-secondary)]">
                       {w.meaning}
                     </div>
                   </div>
@@ -313,7 +306,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                         rate: state.settings.ttsRate,
                       })
                     }
-                    className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 cursor-pointer"
+                    className="ui-btn-secondary w-8 h-8 rounded-lg inline-flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>
@@ -326,7 +319,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
         {onContinueNextChunk && (
           <button
             onClick={onContinueNextChunk}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-colors cursor-pointer"
+            className="ui-btn-primary w-full h-11 inline-flex items-center justify-center gap-2 px-5 rounded-xl font-medium text-sm cursor-pointer"
           >
             {continueLabel ?? 'Tiếp tục học 10 từ tiếp theo'}
             <ArrowRight className="w-4 h-4" />
@@ -336,7 +329,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="ui-btn-secondary h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             Về danh sách chủ đề
@@ -344,7 +337,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
           <div className="flex flex-wrap gap-2">
             <button
               onClick={handleRetryAll}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-semibold hover:bg-indigo-50 dark:hover:bg-indigo-950 cursor-pointer"
+              className="ui-btn-secondary h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               Ôn lại chặng này
@@ -352,7 +345,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
             {wrongWords.length > 0 && (
               <button
                 onClick={handleRetryWrong}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+                className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-[var(--negative)] text-white text-xs sm:text-sm font-medium cursor-pointer"
               >
                 Ôn lại {wrongWords.length} từ sai
               </button>
@@ -367,10 +360,12 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
     currentQ.kind === 'meaning'
       ? { label: 'Chọn nghĩa đúng', icon: <HelpCircle className="w-3.5 h-3.5" /> }
       : currentQ.kind === 'word'
-      ? { label: 'Chọn từ đúng nghĩa', icon: <Sparkles className="w-3.5 h-3.5" /> }
+      ? { label: 'Chọn từ đúng nghĩa', icon: <HelpCircle className="w-3.5 h-3.5" /> }
       : currentQ.kind === 'type'
       ? { label: 'Điền từ đúng nghĩa', icon: <Keyboard className="w-3.5 h-3.5" /> }
-      : { label: 'Nghe & Chọn từ', icon: <Ear className="w-3.5 h-3.5" /> };
+      : { label: 'Nghe và chọn từ', icon: <Ear className="w-3.5 h-3.5" /> };
+
+  const progressRatio = (currentIndex + (isAnswered ? 1 : 0)) / questions.length;
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
@@ -378,38 +373,34 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Thoát
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3 text-xs">
           {checkpointBadge && (
-            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-              {checkpointBadge}
-            </span>
+            <span className="text-[var(--accent)] font-medium">{checkpointBadge}</span>
           )}
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Câu {currentIndex + 1} / {questions.length}
+          <span className="font-mono tabular-nums text-[var(--text-muted)]">
+            Câu {currentIndex + 1}/{questions.length}
           </span>
         </div>
       </div>
 
       {/* Progress */}
-      <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+      <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
         <div
-          className="h-full bg-indigo-600 transition-all duration-300"
-          style={{
-            width: `${((currentIndex + (isAnswered ? 1 : 0)) / questions.length) * 100}%`,
-          }}
+          className="h-full w-full bg-[var(--accent)] transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+          style={{ transform: `scaleX(${progressRatio})` }}
         />
       </div>
 
       {/* Question Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
+      <div className="ui-card rounded-2xl p-6 space-y-5">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--bg-raised)] text-[var(--text-secondary)]">
             {kindBadge.icon}
             {kindBadge.label}
           </span>
@@ -421,10 +412,11 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                 rate: state.settings.ttsRate,
               })
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+            className="ui-btn-secondary h-8 inline-flex items-center gap-2 px-3 rounded-lg text-xs font-medium cursor-pointer"
           >
-            <Volume2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-            Nghe phát âm
+            <Volume2 className="w-3.5 h-3.5 text-[var(--accent)]" />
+            <span>Nghe</span>
+            <kbd className="ui-keycap">R</kbd>
           </button>
         </div>
 
@@ -438,31 +430,33 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                   rate: state.settings.ttsRate,
                 })
               }
-              className="w-16 h-16 mx-auto rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 cursor-pointer mb-2"
+              className="ui-btn-primary w-14 h-14 mx-auto rounded-full flex items-center justify-center cursor-pointer mb-2"
             >
-              <Volume2 className="w-7 h-7" />
+              <Volume2 className="w-6 h-6" />
             </button>
           )}
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+          <h3 className="text-lg sm:text-xl font-medium text-[var(--text-primary)] leading-snug">
             {currentQ.promptTitle}
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{currentQ.promptSub}</p>
+          <p className="text-sm text-[var(--text-secondary)]">{currentQ.promptSub}</p>
         </div>
 
-        {/* TYPING MODE ("Điền từ đúng nghĩa") */}
+        {/* TYPING MODE */}
         {currentQ.kind === 'type' ? (
           <form onSubmit={handleCheckTyped} className="space-y-4">
             {currentQ.maskedSentence && (
-              <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-3.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 space-y-1">
-                <div className="text-[11px] font-semibold uppercase text-slate-400">
-                  Ngữ cảnh câu ví dụ:
+              <div className="ui-raised rounded-xl p-3.5 text-xs sm:text-sm text-[var(--text-secondary)] space-y-1">
+                <div className="text-xs font-medium text-[var(--text-muted)]">
+                  Ngữ cảnh câu ví dụ
                 </div>
-                <p className="font-medium">“{currentQ.maskedSentence}”</p>
+                <p className="font-medium text-[var(--text-primary)]">
+                  “{currentQ.maskedSentence}”
+                </p>
               </div>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-mono tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-lg">
+              <span className="font-mono text-[var(--accent)] font-medium bg-[var(--accent-soft)] px-2.5 py-1 rounded-md">
                 Gợi ý: {buildHintMask(currentQ.wordObj.word, hintLevel)} (
                 {currentQ.wordObj.word.length} ký tự)
               </span>
@@ -470,7 +464,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                 <button
                   type="button"
                   onClick={() => setHintLevel((h) => h + 1)}
-                  className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--accent)] font-medium cursor-pointer"
                 >
                   <Lightbulb className="w-3.5 h-3.5" />
                   Mở thêm gợi ý
@@ -485,21 +479,21 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                 disabled={typeSubmitted}
                 value={typedInput}
                 onChange={(e) => setTypedInput(e.target.value)}
-                placeholder="Nhập từ tiếng Anh rồi nhấn Enter..."
+                placeholder="Nhập từ tiếng Anh rồi nhấn Enter"
                 autoComplete="off"
                 spellCheck={false}
-                className={`flex-1 rounded-xl border-2 px-4 py-3 text-base font-semibold focus:outline-none transition-colors ${
+                className={`ui-input flex-1 h-11 px-4 text-base font-medium ${
                   typeSubmitted
                     ? typeCorrect
-                      ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200'
-                      : 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
-                    : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-indigo-500'
+                      ? '!border-[var(--positive)] !bg-[var(--positive-soft)] text-[var(--positive)]'
+                      : '!border-[var(--negative)] !bg-[var(--negative-soft)] text-[var(--negative)]'
+                    : ''
                 }`}
               />
               {!typeSubmitted && (
                 <button
                   type="submit"
-                  className="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer shrink-0"
+                  className="ui-btn-primary h-11 px-5 rounded-lg text-sm font-medium cursor-pointer shrink-0"
                 >
                   Kiểm tra
                 </button>
@@ -510,25 +504,27 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
               <div
                 className={`rounded-xl p-3.5 border text-sm flex items-center gap-2.5 ${
                   typeCorrect
-                    ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200'
-                    : 'border-rose-200 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
+                    ? 'border-[var(--positive)] bg-[var(--positive-soft)] text-[var(--positive)]'
+                    : 'border-[var(--negative)] bg-[var(--negative-soft)] text-[var(--negative)]'
                 }`}
               >
                 {typeCorrect ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                 ) : (
-                  <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                  <XCircle className="w-4 h-4 shrink-0" />
                 )}
                 <div>
                   {typeCorrect ? (
-                    <span>Chính xác!</span>
+                    <span>Chính xác</span>
                   ) : (
                     <span>
-                      Đáp án đúng là:{' '}
-                      <strong className="font-mono text-base">
+                      Đáp án đúng:{' '}
+                      <strong className="font-mono text-base font-semibold">
                         {currentQ.wordObj.word}
                       </strong>{' '}
-                      <span className="opacity-75">{currentQ.wordObj.ipa}</span>
+                      <span className="opacity-80 font-mono text-xs">
+                        {currentQ.wordObj.ipa}
+                      </span>
                     </span>
                   )}
                 </div>
@@ -537,23 +533,23 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
           </form>
         ) : (
           /* MULTIPLE CHOICE MODES */
-          <div className="grid grid-cols-1 gap-2.5">
+          <div className="grid grid-cols-1 gap-2">
             {currentQ.options.map((opt, i) => {
               const isPicked = selectedWordId === opt.wordId;
               const isCorrectOpt = opt.wordId === currentQ.correctWordId;
 
               let btnStyle =
-                'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-800 dark:text-slate-100';
+                'border-[var(--border-hairline)] bg-[var(--bg-card)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)] text-[var(--text-primary)]';
               if (selectedWordId !== null) {
                 if (isCorrectOpt) {
                   btnStyle =
-                    'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200';
+                    'border-[var(--positive)] bg-[var(--positive-soft)] text-[var(--text-primary)]';
                 } else if (isPicked) {
                   btnStyle =
-                    'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200';
+                    'border-[var(--negative)] bg-[var(--negative-soft)] text-[var(--text-primary)]';
                 } else {
                   btnStyle =
-                    'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 text-slate-400';
+                    'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-muted)]';
                 }
               }
 
@@ -562,22 +558,24 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                   key={opt.wordId + '-' + i}
                   disabled={selectedWordId !== null}
                   onClick={() => handleSelectOption(opt.wordId)}
-                  className={`w-full text-left px-4 py-3.5 rounded-xl border-2 transition-all flex items-center justify-between gap-3 cursor-pointer disabled:cursor-default ${btnStyle}`}
+                  className={`w-full text-left px-4 py-3 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer disabled:cursor-default ${btnStyle}`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-mono font-bold flex items-center justify-center shrink-0">
-                      {i + 1}
-                    </span>
+                    <kbd className="ui-keycap shrink-0">{i + 1}</kbd>
                     <div>
-                      <div className="font-semibold text-sm">{opt.label}</div>
-                      {opt.sub && <div className="text-xs opacity-75 font-mono">{opt.sub}</div>}
+                      <div className="font-medium text-sm">{opt.label}</div>
+                      {opt.sub && (
+                        <div className="text-xs text-[var(--text-muted)] font-mono">
+                          {opt.sub}
+                        </div>
+                      )}
                     </div>
                   </div>
                   {selectedWordId !== null && isCorrectOpt && (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[var(--positive)] shrink-0" />
                   )}
                   {selectedWordId !== null && isPicked && !isCorrectOpt && (
-                    <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                    <XCircle className="w-4 h-4 text-[var(--negative)] shrink-0" />
                   )}
                 </button>
               );
@@ -587,19 +585,23 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
 
         {/* Feedback & Next */}
         {isAnswered && (
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
+          <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs text-[var(--text-secondary)] space-y-0.5">
               <div>
-                <strong>{currentQ.wordObj.word}</strong> ({currentQ.wordObj.pos}):{' '}
-                {currentQ.wordObj.meaning}
+                <span className="font-medium text-[var(--text-primary)]">
+                  {currentQ.wordObj.word}
+                </span>{' '}
+                ({currentQ.wordObj.pos}): {currentQ.wordObj.meaning}
               </div>
-              <div className="italic text-slate-500">{currentQ.wordObj.example}</div>
+              <div className="text-[var(--text-muted)]">{currentQ.wordObj.example}</div>
             </div>
             <button
               onClick={handleNext}
-              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer"
+              className="ui-btn-primary h-9 shrink-0 inline-flex items-center justify-center gap-2 px-4 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
             >
-              {currentIndex + 1 < questions.length ? 'Câu tiếp theo' : 'Xem kết quả chặng'}
+              <span>
+                {currentIndex + 1 < questions.length ? 'Câu tiếp theo' : 'Xem kết quả'}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

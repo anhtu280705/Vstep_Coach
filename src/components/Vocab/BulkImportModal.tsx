@@ -32,7 +32,6 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
     const parsed: Omit<VocabWord, 'id' | 'isCustom'>[] = [];
 
     for (const line of lines) {
-      // Support separator: | or Tab or " - "
       const parts = line.includes('|')
         ? line.split('|').map((s) => s.trim())
         : line.includes('\t')
@@ -71,37 +70,45 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
-            <Upload className="w-4 h-4 text-indigo-500" />
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="ui-card w-full max-w-xl rounded-2xl overflow-hidden"
+        style={{ boxShadow: 'var(--shadow-float)' }}
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-hairline)]">
+          <h3 className="font-medium text-[var(--text-primary)] text-base flex items-center gap-2">
+            <Upload className="w-4 h-4 text-[var(--text-muted)]" />
             Nhập nhanh hàng loạt từ mới
           </h3>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            aria-label="Đóng"
+            className="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] inline-flex items-center justify-center cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {error && (
-            <div className="text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 rounded-lg px-3 py-2">
+            <div className="text-xs text-[var(--negative)] bg-[var(--negative-soft)] border border-[var(--border-hairline)] rounded-lg px-3 py-2">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
                 Lưu vào chủ đề
               </label>
               <select
                 value={topicId}
                 onChange={(e) => setTopicId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                className="ui-input w-full h-9 px-3 text-sm"
               >
                 <option value="custom">Từ vựng cá nhân</option>
                 {VOCAB_TOPICS.map((t) => (
@@ -112,13 +119,13 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
                 Trình độ mặc định
               </label>
               <select
                 value={level}
                 onChange={(e) => setLevel(e.target.value as VocabLevel)}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                className="ui-input w-full h-9 px-3 text-sm"
               >
                 <option value="B1">B1</option>
                 <option value="B2">B2</option>
@@ -127,8 +134,9 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Dán danh sách từ (mỗi dòng 1 từ: <code className="font-mono">từ | nghĩa | ví dụ (tùy chọn)</code>)
+            <label className="block text-xs font-medium text-[var(--text-secondary)]">
+              Dán danh sách từ (mỗi dòng 1 từ:{' '}
+              <code className="font-mono">từ | nghĩa | ví dụ</code>)
             </label>
             <textarea
               rows={7}
@@ -142,24 +150,26 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                 'prioritize | ưu tiên | Students must prioritize sleep before exams.\n' +
                 'versatile | đa năng, linh hoạt'
               }
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="ui-input w-full px-3 py-2.5 text-xs sm:text-sm font-mono"
             />
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Hỗ trợ dán trực tiếp từ Excel/Google Sheets (tách cột bằng Tab), dấu <code>|</code> hoặc <code> - </code>.
+            <p className="text-xs text-[var(--text-muted)]">
+              Hỗ trợ dán từ Excel/Google Sheets (tách cột bằng Tab), dấu{' '}
+              <code className="font-mono">|</code> hoặc{' '}
+              <code className="font-mono"> - </code>.
             </p>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-1">
+          <div className="flex items-center justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="ui-btn-secondary h-9 px-4 rounded-lg text-sm font-medium cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
+              className="ui-btn-primary h-9 px-4 rounded-lg text-sm font-medium cursor-pointer"
             >
               Nhập tất cả từ
             </button>

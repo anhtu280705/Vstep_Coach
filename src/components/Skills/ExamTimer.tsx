@@ -11,7 +11,6 @@ export const ExamTimer: React.FC<ExamTimerProps> = ({ presets }) => {
   const [secondsLeft, setSecondsLeft] = useState(presets[0]?.seconds ?? 1200);
   const [running, setRunning] = useState(false);
 
-  // Sync when presets change (switching skill guide)
   useEffect(() => {
     setSelectedPresetIdx(0);
     setSecondsLeft(presets[0]?.seconds ?? 1200);
@@ -43,10 +42,10 @@ export const ExamTimer: React.FC<ExamTimerProps> = ({ presets }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 space-y-3">
+    <div className="ui-raised rounded-xl p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-bold text-indigo-800 dark:text-indigo-300 uppercase tracking-wide">
-          <Timer className="w-4 h-4" />
+        <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+          <Timer className="w-4 h-4 text-[var(--accent)]" />
           Đồng hồ bấm giờ luyện thi thực chiến
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -54,10 +53,10 @@ export const ExamTimer: React.FC<ExamTimerProps> = ({ presets }) => {
             <button
               key={p.label}
               onClick={() => handleSelectPreset(idx)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              className={`h-8 px-2.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                 selectedPresetIdx === idx
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                  ? 'ui-active-row border border-[var(--border-strong)]'
+                  : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
               }`}
             >
               {p.label}
@@ -68,10 +67,8 @@ export const ExamTimer: React.FC<ExamTimerProps> = ({ presets }) => {
 
       <div className="flex items-center justify-between gap-4">
         <div
-          className={`font-mono text-3xl font-extrabold tracking-tight ${
-            secondsLeft === 0
-              ? 'text-rose-600 dark:text-rose-400'
-              : 'text-slate-900 dark:text-white'
+          className={`font-mono text-3xl font-medium tabular-nums ${
+            secondsLeft === 0 ? 'text-[var(--negative)]' : 'text-[var(--text-primary)]'
           }`}
         >
           {formatted}
@@ -80,7 +77,7 @@ export const ExamTimer: React.FC<ExamTimerProps> = ({ presets }) => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setRunning((r) => !r)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+            className="ui-btn-primary h-9 inline-flex items-center gap-1.5 px-4 rounded-lg text-xs font-medium cursor-pointer"
           >
             {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             {running ? 'Tạm dừng' : secondsLeft === 0 ? 'Chạy lại' : 'Bắt đầu'}
@@ -91,7 +88,7 @@ export const ExamTimer: React.FC<ExamTimerProps> = ({ presets }) => {
               setSecondsLeft(presets[selectedPresetIdx]?.seconds ?? 1200);
             }}
             title="Đặt lại"
-            className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="ui-btn-secondary h-9 w-9 inline-flex items-center justify-center rounded-lg text-[var(--text-secondary)] cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
           </button>

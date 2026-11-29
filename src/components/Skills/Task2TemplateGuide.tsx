@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, FileText, Sparkles } from 'lucide-react';
+import { Check, Copy, FileText } from 'lucide-react';
 
 interface EssayTypeInfo {
   id: 'opinion' | 'discussion' | 'adv' | 'cause';
@@ -123,22 +123,20 @@ export const Task2TemplateGuide: React.FC = () => {
               key={item.id}
               type="button"
               onClick={() => setSelectedId(item.id)}
-              className={`text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer ${
+              className={`text-left px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
                 isActive
-                  ? 'border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/50 text-slate-900 dark:text-white shadow-xs'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-slate-600 dark:text-slate-300 hover:border-indigo-300 dark:hover:border-indigo-700'
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-raised)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
               }`}
             >
               <div
-                className={`text-xs font-bold ${
-                  isActive
-                    ? 'text-indigo-600 dark:text-indigo-400'
-                    : 'text-slate-800 dark:text-slate-200'
+                className={`text-xs font-medium ${
+                  isActive ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
                 }`}
               >
                 {item.num}. {item.name}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+              <div className="text-xs text-[var(--text-muted)] truncate mt-0.5">
                 {item.vi}
               </div>
             </button>
@@ -147,66 +145,62 @@ export const Task2TemplateGuide: React.FC = () => {
       </div>
 
       {/* Selected Essay Type Summary Card */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+      <div className="ui-raised rounded-xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
+          <h3 className="text-sm font-medium text-[var(--text-primary)]">
             {cur.num}. {cur.name} ({cur.vi})
           </h3>
-          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
+          <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
             4 đoạn · ≥ 250 từ · 40 phút
           </span>
         </div>
 
         <div className="text-xs sm:text-sm space-y-2.5">
           <div>
-            <span className="font-bold text-indigo-600 dark:text-indigo-400">
-              Dấu hiệu đề:{' '}
-            </span>
-            <span className="text-slate-800 dark:text-slate-200">{cur.cues}</span>
+            <span className="font-medium text-[var(--accent)]">Dấu hiệu đề: </span>
+            <span className="text-[var(--text-primary)]">{cur.cues}</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-              <div className="text-xs font-bold text-slate-900 dark:text-white mb-1">
+            <div className="ui-card rounded-lg p-3">
+              <div className="text-xs font-medium text-[var(--text-primary)] mb-1">
                 Body 1 (~90–110 từ)
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 {cur.body1}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-              <div className="text-xs font-bold text-slate-900 dark:text-white mb-1">
+            <div className="ui-card rounded-lg p-3">
+              <div className="text-xs font-medium text-[var(--text-primary)] mb-1">
                 Body 2 (~90–110 từ)
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 {cur.body2}
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 px-3 py-2 text-xs text-slate-700 dark:text-slate-200">
-            <span className="font-bold text-amber-700 dark:text-amber-400">
-              Lưu ý ăn điểm:{' '}
-            </span>
+          <div className="rounded-lg bg-[var(--warning-soft)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)]">
+            <span className="font-medium text-[var(--warning)]">Lưu ý ăn điểm: </span>
             {cur.tip}
           </div>
         </div>
       </div>
 
       {/* Universal Simple Essay Template Card */}
-      <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/35 dark:bg-emerald-950/15 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-emerald-200/80 dark:border-emerald-900/50">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-              <FileText className="w-4 h-4" />
+      <div className="ui-raised rounded-xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
+          <div className="space-y-1">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+              <FileText className="w-4 h-4 text-[var(--accent)]" />
               Bài mẫu chung dễ nhớ · Dạng {cur.name}
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
-              <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+              <span className="font-mono">
                 ~150 từ cố định · điền ý ~9–10 từ/ô là &gt;260 từ
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-indigo-500/20 border border-indigo-500/50 inline-block" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-[var(--accent-soft)] border border-[var(--accent)] inline-block" />
                 Phần tô màu = 3 khớp nối đổi theo dạng đề
               </span>
             </div>
@@ -215,11 +209,11 @@ export const Task2TemplateGuide: React.FC = () => {
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-slate-900 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
+            className="ui-btn-secondary h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium cursor-pointer"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3.5 h-3.5 text-[var(--positive)]" />
                 Đã chép
               </>
             ) : (
@@ -231,72 +225,70 @@ export const Task2TemplateGuide: React.FC = () => {
           </button>
         </div>
 
-        <div className="space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+        <div className="space-y-2.5 text-xs sm:text-sm leading-relaxed text-[var(--text-primary)]">
+          <div className="ui-card rounded-lg p-3">
+            <div className="text-xs font-medium text-[var(--text-muted)] mb-1">
               Đoạn 1 — Mở bài (~33 từ khung)
             </div>
             <p>
-              Nowadays, [viết lại chủ đề] has become a very popular topic in
-              modern life. Many people talk about this issue today.{' '}
-              <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-1 py-0.5 rounded">
+              Nowadays, [viết lại chủ đề] has become a very popular topic in modern life.
+              Many people talk about this issue today.{' '}
+              <span className="font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-1 py-0.5 rounded">
                 {cur.thesis}
               </span>
             </p>
           </div>
 
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+          <div className="ui-card rounded-lg p-3">
+            <div className="text-xs font-medium text-[var(--text-muted)] mb-1">
               Đoạn 2 — Body 1 (~45 từ khung)
             </div>
             <p>
-              <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-1 py-0.5 rounded">
+              <span className="font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-1 py-0.5 rounded">
                 {cur.b1Topic}
               </span>{' '}
-              First of all, it is clear that [Ý 1A]. This is because [giải thích
-              1A]. For example, [ví dụ 1A], and this shows how important it is.
-              Second, another important point is that [Ý 1B]. As a result, this
-              can lead to [kết quả 1B].
+              First of all, it is clear that [Ý 1A]. This is because [giải thích 1A]. For
+              example, [ví dụ 1A], and this shows how important it is. Second, another
+              important point is that [Ý 1B]. As a result, this can lead to [kết quả 1B].
             </p>
           </div>
 
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+          <div className="ui-card rounded-lg p-3">
+            <div className="text-xs font-medium text-[var(--text-muted)] mb-1">
               Đoạn 3 — Body 2 (~41 từ khung)
             </div>
             <p>
-              <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-1 py-0.5 rounded">
+              <span className="font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-1 py-0.5 rounded">
                 {cur.b2Topic}
               </span>{' '}
-              To begin with, one main point to think about is that [Ý 2A]. In
-              fact, [giải thích 2A]. For instance, [ví dụ 2A], which makes this
-              point even clearer. Besides, we should also remember that [Ý 2B].
-              Because of this, [kết quả 2B].
+              To begin with, one main point to think about is that [Ý 2A]. In fact, [giải
+              thích 2A]. For instance, [ví dụ 2A], which makes this point even clearer.
+              Besides, we should also remember that [Ý 2B]. Because of this, [kết quả 2B].
             </p>
           </div>
 
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+          <div className="ui-card rounded-lg p-3">
+            <div className="text-xs font-medium text-[var(--text-muted)] mb-1">
               Đoạn 4 — Kết bài (~32 từ khung)
             </div>
             <p>
-              <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-1 py-0.5 rounded">
+              <span className="font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-1 py-0.5 rounded">
                 {cur.concl}
               </span>{' '}
-              Therefore, both people and the government should think carefully
-              about this issue to get the best result.
+              Therefore, both people and the government should think carefully about this
+              issue to get the best result.
             </p>
           </div>
         </div>
       </div>
 
       {/* Quick Reference Table of 3 Joints + Easy Connectors */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+      <div className="ui-card rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+          <h3 className="text-xs sm:text-sm font-medium text-[var(--text-primary)]">
             Bảng tra nhanh 3 khớp nối cho cả 4 dạng đề
           </h3>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-[var(--text-muted)]">
             Bấm vào hàng để chọn dạng
           </span>
         </div>
@@ -304,18 +296,14 @@ export const Task2TemplateGuide: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                <th className="py-2 pr-3 font-semibold whitespace-nowrap">
-                  Dạng đề
-                </th>
-                <th className="py-2 pr-3 font-semibold">Khớp 1 (Mở bài)</th>
-                <th className="py-2 pr-3 font-semibold">
-                  Khớp 2 (Mở Body 1 &amp; 2)
-                </th>
-                <th className="py-2 font-semibold">Khớp 3 (Kết bài)</th>
+              <tr className="border-b border-[var(--border-hairline)] text-[var(--text-muted)]">
+                <th className="py-2 pr-3 font-medium whitespace-nowrap">Dạng đề</th>
+                <th className="py-2 pr-3 font-medium">Khớp 1 (Mở bài)</th>
+                <th className="py-2 pr-3 font-medium">Khớp 2 (Mở Body 1 &amp; 2)</th>
+                <th className="py-2 font-medium">Khớp 3 (Kết bài)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-[var(--border-hairline)]">
               {TASK2_ESSAY_TYPES.map((row) => {
                 const isActive = row.id === cur.id;
                 return (
@@ -324,34 +312,34 @@ export const Task2TemplateGuide: React.FC = () => {
                     onClick={() => setSelectedId(row.id)}
                     className={`cursor-pointer transition-colors ${
                       isActive
-                        ? 'bg-indigo-50/70 dark:bg-indigo-950/40'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-950/60'
+                        ? 'bg-[var(--accent-soft)]'
+                        : 'hover:bg-[var(--bg-raised)]'
                     }`}
                   >
-                    <td className="py-2.5 pr-3 align-top font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                    <td className="py-2.5 pr-3 align-top font-medium text-[var(--text-primary)] whitespace-nowrap">
                       {row.num}. {row.name}
-                      <div className="font-normal text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="font-normal text-xs text-[var(--text-muted)]">
                         {row.vi}
                       </div>
                     </td>
-                    <td className="py-2.5 pr-3 align-top text-slate-700 dark:text-slate-300">
+                    <td className="py-2.5 pr-3 align-top text-[var(--text-secondary)]">
                       {row.thesis}
                     </td>
-                    <td className="py-2.5 pr-3 align-top text-slate-700 dark:text-slate-300 space-y-1">
+                    <td className="py-2.5 pr-3 align-top text-[var(--text-secondary)] space-y-1">
                       <div>
-                        <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                        <span className="font-mono font-medium text-[var(--accent)]">
                           B1:
                         </span>{' '}
                         {row.b1Topic}
                       </div>
                       <div>
-                        <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                        <span className="font-mono font-medium text-[var(--accent)]">
                           B2:
                         </span>{' '}
                         {row.b2Topic}
                       </div>
                     </td>
-                    <td className="py-2.5 align-top text-slate-700 dark:text-slate-300">
+                    <td className="py-2.5 align-top text-[var(--text-secondary)]">
                       {row.concl}
                     </td>
                   </tr>
@@ -362,28 +350,21 @@ export const Task2TemplateGuide: React.FC = () => {
         </div>
 
         {/* Compact Easy Connectors Box */}
-        <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-3 space-y-1.5 text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+        <div className="ui-raised rounded-lg p-3 space-y-1.5 text-xs">
+          <div className="font-medium text-[var(--text-primary)]">
             Bộ từ nối dễ thuộc trong 10 phút
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-slate-600 dark:text-slate-300">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[var(--text-secondary)]">
             <div>
-              <span className="font-semibold text-slate-800 dark:text-slate-100">
-                Body 1:
-              </span>{' '}
+              <span className="font-medium text-[var(--text-primary)]">Body 1:</span>{' '}
               First of all → This is because → For example → Second → As a result
             </div>
             <div>
-              <span className="font-semibold text-slate-800 dark:text-slate-100">
-                Body 2:
-              </span>{' '}
+              <span className="font-medium text-[var(--text-primary)]">Body 2:</span>{' '}
               To begin with → In fact → For instance → Besides → Because of this
             </div>
             <div>
-              <span className="font-semibold text-slate-800 dark:text-slate-100">
-                Kết bài:
-              </span>{' '}
+              <span className="font-medium text-[var(--text-primary)]">Kết bài:</span>{' '}
               In conclusion → Therefore
             </div>
           </div>

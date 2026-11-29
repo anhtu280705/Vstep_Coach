@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BookMarked,
   Briefcase,
   Building2,
   Cpu,
@@ -21,7 +20,6 @@ import {
   Search,
   ShieldAlert,
   Smile,
-  Sparkles,
   Star,
   Trash2,
   Tv,
@@ -45,25 +43,24 @@ type VocabViewMode =
   | { type: 'quiz'; title: string; words: VocabWord[] };
 
 const TOPIC_ICONS: Record<string, React.ReactNode> = {
-  GraduationCap: <GraduationCap className="w-5 h-5" />,
-  Leaf: <Leaf className="w-5 h-5" />,
-  Cpu: <Cpu className="w-5 h-5" />,
-  HeartPulse: <HeartPulse className="w-5 h-5" />,
-  Briefcase: <Briefcase className="w-5 h-5" />,
-  Plane: <Plane className="w-5 h-5" />,
-  Building2: <Building2 className="w-5 h-5" />,
-  Users: <Users className="w-5 h-5" />,
-  Tv: <Tv className="w-5 h-5" />,
-  Wallet: <Wallet className="w-5 h-5" />,
-  HeartHandshake: <HeartHandshake className="w-5 h-5" />,
-  Feather: <Feather className="w-5 h-5" />,
-  Smile: <Smile className="w-5 h-5" />,
-  ShieldAlert: <ShieldAlert className="w-5 h-5" />,
-  Scale: <Scale className="w-5 h-5" />,
-  GitBranch: <GitBranch className="w-5 h-5" />,
-  Heart: <Heart className="w-5 h-5" />,
-  Zap: <Zap className="w-5 h-5" />,
-  Sparkles: <Sparkles className="w-5 h-5" />,
+  GraduationCap: <GraduationCap className="w-4 h-4" />,
+  Leaf: <Leaf className="w-4 h-4" />,
+  Cpu: <Cpu className="w-4 h-4" />,
+  HeartPulse: <HeartPulse className="w-4 h-4" />,
+  Briefcase: <Briefcase className="w-4 h-4" />,
+  Plane: <Plane className="w-4 h-4" />,
+  Building2: <Building2 className="w-4 h-4" />,
+  Users: <Users className="w-4 h-4" />,
+  Tv: <Tv className="w-4 h-4" />,
+  Wallet: <Wallet className="w-4 h-4" />,
+  HeartHandshake: <HeartHandshake className="w-4 h-4" />,
+  Feather: <Feather className="w-4 h-4" />,
+  Smile: <Smile className="w-4 h-4" />,
+  ShieldAlert: <ShieldAlert className="w-4 h-4" />,
+  Scale: <Scale className="w-4 h-4" />,
+  GitBranch: <GitBranch className="w-4 h-4" />,
+  Heart: <Heart className="w-4 h-4" />,
+  Zap: <Zap className="w-4 h-4" />,
 };
 
 const CHECKPOINT_SIZE = 10;
@@ -106,7 +103,6 @@ export const VocabView: React.FC = () => {
     if (studied.length < 4) {
       return allWords.slice(0, 20);
     }
-    // Ưu tiên từ hay sai hoặc đang ôn trước, sau đó lấy thêm ngẫu nhiên cho đủ 20 từ
     const prioritized = [...studied].sort((a, b) => {
       const pa = state.vocabProgress[a.id];
       const pb = state.vocabProgress[b.id];
@@ -118,14 +114,11 @@ export const VocabView: React.FC = () => {
     return prioritized.slice(0, 20);
   };
 
-  // Handle deep link from Dashboard / Roadmap
   useEffect(() => {
     if (deepLink && deepLink.tab === 'vocab') {
       if (deepLink.mode === 'srs') {
         const wordsToReview =
-          dueWordsToday.length > 0
-            ? dueWordsToday
-            : allWords.slice(0, 20);
+          dueWordsToday.length > 0 ? dueWordsToday : allWords.slice(0, 20);
         setMode({
           type: 'flashcard',
           title:
@@ -193,24 +186,27 @@ export const VocabView: React.FC = () => {
     );
   }
 
-  const getStatusBadge = (wordId: string) => {
+  const getStatusIndicator = (wordId: string) => {
     const p = state.vocabProgress[wordId];
     if (!p || p.status === 'new') {
       return (
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+        <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
           Chưa học
         </span>
       );
     }
     if (p.status === 'mastered') {
       return (
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <span className="inline-flex items-center gap-1.5 text-xs text-[var(--positive)]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--positive)]" />
           Đã thuộc
         </span>
       );
     }
     return (
-      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+      <span className="inline-flex items-center gap-1.5 text-xs text-[var(--warning)]">
+        <span className="w-1.5 h-1.5 rounded-full bg-[var(--warning)]" />
         Đang ôn
       </span>
     );
@@ -219,23 +215,22 @@ export const VocabView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <header className="pb-5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Layers className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+          <h1 className="text-2xl sm:text-[28px] leading-tight font-medium text-[var(--text-primary)]">
             Kho từ vựng VSTEP B1–B2 ({allWords.length} từ)
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            {allTopics.filter((t) => !t.isCustom).length} chủ đề trọng tâm · Tự động bật bài ôn tập (chọn từ, điền từ, nghe) sau mỗi 10 từ vừa học.
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            {allTopics.filter((t) => !t.isCustom).length} chủ đề trọng tâm · Tự động ôn tập sau mỗi chặng 10 từ
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             onClick={() => setBulkModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer"
+            className="ui-btn-secondary h-9 inline-flex items-center gap-2 px-3.5 rounded-lg text-sm font-medium cursor-pointer"
           >
-            <Upload className="w-4 h-4" />
+            <Upload className="w-4 h-4 text-[var(--text-muted)]" />
             Nhập hàng loạt
           </button>
           <button
@@ -243,42 +238,37 @@ export const VocabView: React.FC = () => {
               setEditingWord(null);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
+            className="ui-btn-primary h-9 inline-flex items-center gap-2 px-4 rounded-lg text-sm font-medium cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Thêm từ mới
           </button>
         </div>
-      </div>
+      </header>
 
       {/* SRS Due Banner */}
-      <div
-        className={`rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-          dueWordsToday.length > 0
-            ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/70'
-            : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/70'
-        }`}
-      >
+      <div className="ui-card rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div
-            className={`p-2.5 rounded-xl shrink-0 ${
-              dueWordsToday.length > 0
-                ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300'
-                : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300'
-            }`}
-          >
-            <RotateCcw className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0">
+            <RotateCcw className="w-4 h-4 text-[var(--text-secondary)]" />
           </div>
           <div>
-            <h2 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+            <h2 className="font-medium text-sm sm:text-base text-[var(--text-primary)] flex items-center gap-2">
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  dueWordsToday.length > 0
+                    ? 'bg-[var(--warning)]'
+                    : 'bg-[var(--positive)]'
+                }`}
+              />
               {dueWordsToday.length > 0
-                ? `Bạn có ${dueWordsToday.length} từ cần ôn tập hôm nay (SRS)`
-                : 'Hôm nay chưa có thẻ nào quá hạn ôn tập'}
+                ? `Có ${dueWordsToday.length} từ cần ôn tập hôm nay (SRS)`
+                : 'Chưa có thẻ nào quá hạn ôn tập hôm nay'}
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
               {dueWordsToday.length > 0
-                ? 'Hệ thống lặp lại ngắt quãng chọn ra các từ bạn sắp quên để ôn lại đúng thời điểm.'
-                : 'Hãy chọn một chủ đề bên dưới để học từng chặng 10 từ mới và tự động làm Mini-Quiz.'}
+                ? 'Lịch lặp lại ngắt quãng chọn các từ sắp quên để ôn lại đúng thời điểm.'
+                : 'Chọn một chủ đề bên dưới để học từng chặng 10 từ mới và làm Mini-Quiz.'}
             </p>
           </div>
         </div>
@@ -292,7 +282,7 @@ export const VocabView: React.FC = () => {
                 words: speedWords,
               });
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold cursor-pointer shadow-xs"
+            className="ui-btn-primary h-9 inline-flex items-center gap-2 px-4 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
           >
             <Zap className="w-4 h-4" />
             Ôn nhanh 20 từ đã học
@@ -307,7 +297,7 @@ export const VocabView: React.FC = () => {
                     words: dueWordsToday,
                   })
                 }
-                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold cursor-pointer"
+                className="ui-btn-secondary h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
               >
                 Ôn Flashcard SRS
               </button>
@@ -319,7 +309,7 @@ export const VocabView: React.FC = () => {
                     words: dueWordsToday,
                   })
                 }
-                className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-semibold cursor-pointer"
+                className="ui-btn-secondary h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
               >
                 Kiểm tra SRS
               </button>
@@ -328,52 +318,42 @@ export const VocabView: React.FC = () => {
         </div>
       </div>
 
-      {/* Sub-tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setFilterTab('topics')}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-              filterTab === 'topics'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            Chủ đề ({allTopics.length})
-          </button>
-          <button
-            onClick={() => setFilterTab('bookmarked')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-              filterTab === 'bookmarked'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            <Star className="w-3.5 h-3.5" />
-            Hay quên ({bookmarkedWords.length})
-          </button>
-          <button
-            onClick={() => setFilterTab('all')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-              filterTab === 'all'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            <BookMarked className="w-3.5 h-3.5" />
-            Tất cả từ ({allWords.length})
-          </button>
+      {/* Sub-tabs & Search */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex bg-[var(--bg-raised)] border border-[var(--border-hairline)] p-1 rounded-lg gap-1">
+          {(
+            [
+              { id: 'topics', label: `Chủ đề (${allTopics.length})` },
+              { id: 'bookmarked', label: `Hay quên (${bookmarkedWords.length})` },
+              { id: 'all', label: `Tất cả từ (${allWords.length})` },
+            ] as const
+          ).map((t) => {
+            const active = filterTab === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setFilterTab(t.id)}
+                className={`h-8 px-3 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-hairline)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
         </div>
 
         {filterTab !== 'topics' && (
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm từ hoặc nghĩa..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Tìm từ hoặc nghĩa"
+              className="ui-input w-full h-9 pl-9 pr-3 text-sm"
             />
           </div>
         )}
@@ -400,49 +380,46 @@ export const VocabView: React.FC = () => {
             return (
               <div
                 key={topic.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
+                className="ui-card rounded-xl p-5 flex flex-col justify-between space-y-4 hover:border-[var(--border-strong)] transition-colors"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                        {TOPIC_ICONS[topic.iconName] ?? <Layers className="w-5 h-5" />}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center shrink-0">
+                        {TOPIC_ICONS[topic.iconName] ?? <Layers className="w-4 h-4" />}
                       </div>
-                      <div>
-                        <h3 className="font-bold text-slate-900 dark:text-white text-base">
+                      <div className="min-w-0">
+                        <h3 className="font-medium text-[var(--text-primary)] text-base truncate">
                           {topic.title}
                         </h3>
-                        <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                        <p className="text-xs text-[var(--text-secondary)]">
                           {topic.titleVi}
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                    <span className="text-xs font-mono tabular-nums text-[var(--text-muted)] shrink-0">
                       {topicWords.length} từ
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                     {topic.description}
                   </p>
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500 dark:text-slate-400">
-                        Đã thuộc:{' '}
-                        <strong className="text-slate-800 dark:text-slate-200">
-                          {mastered}/{topicWords.length}
-                        </strong>
-                        {learning > 0 && ` · Đang ôn: ${learning}`}
+                      <span className="text-[var(--text-muted)] font-mono tabular-nums">
+                        Đã thuộc {mastered}/{topicWords.length}
+                        {learning > 0 && ` · Đang ôn ${learning}`}
                       </span>
-                      <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-mono font-medium tabular-nums text-[var(--accent)]">
                         {pct}%
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
                       <div
-                        className="h-full bg-indigo-600 transition-all duration-300"
-                        style={{ width: `${pct}%` }}
+                        className="h-full w-full bg-[var(--accent)] transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+                        style={{ transform: `scaleX(${pct / 100})` }}
                       />
                     </div>
                   </div>
@@ -458,11 +435,11 @@ export const VocabView: React.FC = () => {
                         words: studyList,
                       })
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
+                    className="ui-btn-primary flex-1 h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
                   >
-                    <Play className="w-4 h-4" />
+                    <Play className="w-3.5 h-3.5" />
                     {remaining > 0
-                      ? `Học ${studyList.length} từ (Ôn mỗi 10 từ)`
+                      ? `Học ${studyList.length} từ (chặng 10)`
                       : `Ôn lại ${topicWords.length} từ`}
                   </button>
                   {remaining > 0 && remaining < topicWords.length && (
@@ -474,7 +451,7 @@ export const VocabView: React.FC = () => {
                           words: topicWords,
                         })
                       }
-                      className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer"
+                      className="ui-btn-secondary h-9 px-3 rounded-lg text-xs font-medium cursor-pointer"
                     >
                       Học hết ({topicWords.length})
                     </button>
@@ -488,7 +465,7 @@ export const VocabView: React.FC = () => {
                         words: studyList,
                       })
                     }
-                    className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
+                    className="ui-btn-secondary h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
                   >
                     Quiz
                   </button>
@@ -509,7 +486,7 @@ export const VocabView: React.FC = () => {
                     words: filteredWordsList,
                   })
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+                className="ui-btn-primary h-9 inline-flex items-center gap-1.5 px-4 rounded-lg text-xs font-medium cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" />
                 Ôn Flashcard nhóm từ hay quên
@@ -518,42 +495,42 @@ export const VocabView: React.FC = () => {
           )}
 
           {filteredWordsList.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-500">
+            <div className="ui-card rounded-xl p-8 text-center text-sm text-[var(--text-muted)]">
               {filterTab === 'bookmarked'
                 ? 'Bạn chưa đánh dấu ngôi sao từ nào. Khi học Flashcard, bấm biểu tượng ngôi sao để lưu từ khó nhớ vào đây.'
-                : 'Không tìm thấy từ vựng phù hợp.'}
+                : 'Không tìm thấy từ vựng phù hợp'}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-2.5">
+            <div className="grid grid-cols-1 gap-2">
               {filteredWordsList.map((w) => {
                 const isMarked = Boolean(state.vocabProgress[w.id]?.bookmarked);
                 return (
                   <div
                     key={w.id}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="ui-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-slate-900 dark:text-white text-base">
+                        <span className="font-medium text-[var(--text-primary)] text-base">
                           {w.word}
                         </span>
-                        <span className="font-mono text-xs text-slate-400">{w.ipa}</span>
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <span className="font-mono text-xs text-[var(--text-muted)]">
+                          {w.ipa}
+                        </span>
+                        <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-secondary)]">
                           {w.pos} · {w.level}
                         </span>
-                        {getStatusBadge(w.id)}
+                        {getStatusIndicator(w.id)}
                         {w.isCustom && (
-                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300 font-medium">
-                            Cá nhân
+                          <span className="text-xs font-mono text-[var(--accent)]">
+                            · Cá nhân
                           </span>
                         )}
                       </div>
-                      <div className="text-sm text-indigo-700 dark:text-indigo-300 font-medium">
+                      <div className="text-sm text-[var(--text-primary)] font-medium">
                         {w.meaning}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 italic">
-                        {w.example}
-                      </div>
+                      <div className="text-xs text-[var(--text-secondary)]">{w.example}</div>
                     </div>
 
                     <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
@@ -565,20 +542,20 @@ export const VocabView: React.FC = () => {
                           })
                         }
                         title="Nghe phát âm"
-                        className="p-2 rounded-lg bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950 text-indigo-600 dark:text-indigo-400 cursor-pointer"
+                        className="ui-btn-secondary w-8 h-8 rounded-lg inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => toggleBookmark(w.id)}
                         title="Đánh dấu hay quên"
-                        className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        className="w-8 h-8 rounded-lg hover:bg-[var(--bg-raised)] inline-flex items-center justify-center cursor-pointer"
                       >
                         <Star
                           className={`w-4 h-4 ${
                             isMarked
-                              ? 'fill-amber-400 text-amber-400'
-                              : 'text-slate-400'
+                              ? 'fill-[var(--warning)] text-[var(--warning)]'
+                              : 'text-[var(--text-muted)]'
                           }`}
                         />
                       </button>
@@ -590,14 +567,14 @@ export const VocabView: React.FC = () => {
                               setModalOpen(true);
                             }}
                             title="Sửa từ"
-                            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
+                            className="w-8 h-8 rounded-lg hover:bg-[var(--bg-raised)] text-[var(--text-secondary)] inline-flex items-center justify-center cursor-pointer"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => deleteCustomWord(w.id)}
                             title="Xóa từ"
-                            className="p-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950 text-rose-500 cursor-pointer"
+                            className="w-8 h-8 rounded-lg hover:bg-[var(--negative-soft)] text-[var(--negative)] inline-flex items-center justify-center cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
