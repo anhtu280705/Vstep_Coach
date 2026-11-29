@@ -32,9 +32,9 @@ function getMotivation(
     return (
       <>
         Bắt đầu thôi — chỉ{' '}
-        <mark className="ui-mark">
+        <strong className="font-semibold text-[var(--text-primary)]">
           {remainingTasks} việc · {remainingMinutes} phút
-        </mark>{' '}
+        </strong>{' '}
         là xong ngày {day}
       </>
     );
@@ -43,9 +43,9 @@ function getMotivation(
     return (
       <>
         Khởi động tốt — còn{' '}
-        <mark className="ui-mark">
+        <strong className="font-semibold text-[var(--text-primary)]">
           {remainingTasks} việc · {remainingMinutes} phút
-        </mark>{' '}
+        </strong>{' '}
         nữa
       </>
     );
@@ -54,17 +54,20 @@ function getMotivation(
     return (
       <>
         Đã qua nửa chặng — còn{' '}
-        <mark className="ui-mark">
+        <strong className="font-semibold text-[var(--text-primary)]">
           {remainingTasks} việc · {remainingMinutes} phút
-        </mark>{' '}
+        </strong>{' '}
         là về đích
       </>
     );
   }
   return (
     <>
-      Hoàn thành <mark className="ui-mark">ngày {day}/14</mark> — giữ vững chuỗi{' '}
-      {streak} ngày
+      Hoàn thành{' '}
+      <strong className="font-semibold text-[var(--text-primary)]">
+        ngày {day}/14
+      </strong>{' '}
+      — giữ vững chuỗi {streak} ngày
     </>
   );
 }
@@ -137,7 +140,7 @@ export const DashboardView: React.FC = () => {
       >
         <div className="space-y-3 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="ui-chip hue-blue font-mono tabular-nums">
+            <span className="ui-chip hue-accent font-mono tabular-nums">
               <CalendarDays />
               Ngày {todayPlan.day}/14
             </span>
@@ -149,7 +152,7 @@ export const DashboardView: React.FC = () => {
             )}
             <span
               className={`ui-chip ${
-                daysUntilExam <= 3 ? 'hue-pink' : 'hue-cyan'
+                daysUntilExam <= 3 ? 'hue-pink' : ''
               } font-mono tabular-nums`}
             >
               <Hourglass />
@@ -172,7 +175,7 @@ export const DashboardView: React.FC = () => {
             </p>
           </div>
 
-          <p className="text-sm sm:text-base text-[var(--text-primary)]">
+          <p className="text-sm sm:text-base text-[var(--text-secondary)]">
             {getMotivation(
               todayPct,
               remainingTasks,
@@ -238,16 +241,14 @@ export const DashboardView: React.FC = () => {
         totalMinutes={todayPlan.totalMinutes}
       />
 
-      {/* 4 Colored Stat Cards */}
+      {/* 4 Focused Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="hue-blue ui-card rounded-xl p-5 space-y-3">
+        <div className="ui-card rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-[var(--text-secondary)]">Từ vựng đã thuộc</span>
-            <span className="ui-tile">
-              <Layers className="w-4 h-4" />
-            </span>
+            <Layers className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
           </div>
-          <div className="text-[28px] leading-none font-semibold font-mono tabular-nums hue-text">
+          <div className="text-[28px] leading-none font-semibold font-mono tabular-nums text-[var(--text-primary)]">
             {masteredWordsCount}
             <span className="text-sm font-normal text-[var(--text-muted)]">
               /{allWords.length}
@@ -256,7 +257,9 @@ export const DashboardView: React.FC = () => {
           <div className="space-y-1.5">
             <div className="w-full h-1 rounded-full bg-[var(--bg-raised)] overflow-hidden">
               <div
-                className="h-full w-full hue-fill transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+                className={`h-full w-full transition-transform duration-300 ease-[var(--ease-out)] origin-left ${
+                  vocabPct >= 100 ? 'bg-[var(--positive)]' : 'bg-[var(--accent)]'
+                }`}
                 style={{ transform: `scaleX(${vocabPct / 100})` }}
               />
             </div>
@@ -266,44 +269,42 @@ export const DashboardView: React.FC = () => {
           </div>
         </div>
 
-        <div
-          className={`${
-            dueWordsToday.length > 0 ? 'hue-pink' : 'hue-green'
-          } ui-card rounded-xl p-5 space-y-3`}
-        >
+        <div className="ui-card rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-[var(--text-secondary)]">
               Cần ôn hôm nay (SRS)
             </span>
-            <span className="ui-tile">
-              <RotateCcw className="w-4 h-4" />
-            </span>
+            <RotateCcw className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
           </div>
-          <div className="text-[28px] leading-none font-semibold font-mono tabular-nums hue-text">
+          <div className="text-[28px] leading-none font-semibold font-mono tabular-nums text-[var(--text-primary)]">
             {dueWordsToday.length}
           </div>
           <div className="text-xs">
             {dueWordsToday.length > 0 ? (
               <button
                 onClick={() => navigateTo({ tab: 'vocab', mode: 'srs' })}
-                className="font-semibold hue-text hover:underline cursor-pointer"
+                className="font-semibold text-[var(--hue-pink)] hover:underline cursor-pointer"
               >
                 Ôn ngay đến hạn →
               </button>
             ) : (
-              <span className="hue-text font-medium">Sạch thẻ đến hạn</span>
+              <span className="text-[var(--positive)] font-medium">
+                Sạch thẻ đến hạn
+              </span>
             )}
           </div>
         </div>
 
-        <div className="hue-orange ui-card rounded-xl p-5 space-y-3">
+        <div className="ui-card rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-[var(--text-secondary)]">Chuỗi ngày học</span>
-            <span className="ui-tile">
-              <Flame className="w-4 h-4" />
-            </span>
+            <Flame
+              className={`w-4 h-4 shrink-0 ${
+                streak > 0 ? 'text-[var(--hue-orange)]' : 'text-[var(--text-muted)]'
+              }`}
+            />
           </div>
-          <div className="text-[28px] leading-none font-semibold font-mono tabular-nums hue-text">
+          <div className="text-[28px] leading-none font-semibold font-mono tabular-nums text-[var(--text-primary)]">
             {streak}
             <span className="text-sm font-normal text-[var(--text-muted)]"> ngày</span>
           </div>
@@ -312,20 +313,22 @@ export const DashboardView: React.FC = () => {
           </div>
         </div>
 
-        <div className="hue-green ui-card rounded-xl p-5 space-y-3">
+        <div className="ui-card rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-[var(--text-secondary)]">Tiến độ 14 ngày</span>
-            <span className="ui-tile">
-              <Target className="w-4 h-4" />
-            </span>
+            <Target className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
           </div>
-          <div className="text-[28px] leading-none font-semibold font-mono tabular-nums hue-text">
+          <div className="text-[28px] leading-none font-semibold font-mono tabular-nums text-[var(--text-primary)]">
             {roadmapCompletionPercent}%
           </div>
           <div className="space-y-1.5">
             <div className="w-full h-1 rounded-full bg-[var(--bg-raised)] overflow-hidden">
               <div
-                className="h-full w-full hue-fill transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+                className={`h-full w-full transition-transform duration-300 ease-[var(--ease-out)] origin-left ${
+                  roadmapCompletionPercent >= 100
+                    ? 'bg-[var(--positive)]'
+                    : 'bg-[var(--accent)]'
+                }`}
                 style={{ transform: `scaleX(${roadmapCompletionPercent / 100})` }}
               />
             </div>
@@ -369,14 +372,10 @@ export const DashboardView: React.FC = () => {
               return (
                 <div
                   key={task.id}
-                  className={`relative overflow-hidden ui-card rounded-xl p-3 pl-4 flex items-center justify-between gap-3 transition-colors ${
+                  className={`ui-card rounded-xl p-3.5 flex items-center justify-between gap-3 transition-colors ${
                     isNext ? 'ui-next' : ''
                   } ${done ? 'bg-[var(--positive-soft)]' : ''}`}
                 >
-                  <span
-                    className={`absolute left-0 inset-y-0 w-1 ${cat.hue} hue-fill`}
-                  />
-
                   <div className="flex items-start gap-3 min-w-0">
                     <button
                       onClick={() => toggleRoadmapTask(task.id)}
@@ -391,7 +390,7 @@ export const DashboardView: React.FC = () => {
                     </button>
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className={`ui-chip ${cat.hue}`}>
+                        <span className="ui-chip">
                           <CatIcon />
                           {cat.label}
                         </span>
@@ -439,18 +438,28 @@ export const DashboardView: React.FC = () => {
               Tổng quan kỹ năng
             </h2>
 
-            <div className="hue-green space-y-2">
+            <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-[var(--text-secondary)]">
                   Ngữ pháp B1–B2
                 </span>
-                <span className="font-mono font-semibold tabular-nums hue-text">
+                <span
+                  className={`font-mono font-semibold tabular-nums ${
+                    grammarCompletionPercent >= 100
+                      ? 'text-[var(--positive)]'
+                      : 'text-[var(--text-primary)]'
+                  }`}
+                >
                   {grammarCompletionPercent}%
                 </span>
               </div>
               <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
                 <div
-                  className="h-full w-full hue-fill transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+                  className={`h-full w-full transition-transform duration-300 ease-[var(--ease-out)] origin-left ${
+                    grammarCompletionPercent >= 100
+                      ? 'bg-[var(--positive)]'
+                      : 'bg-[var(--accent)]'
+                  }`}
                   style={{ transform: `scaleX(${grammarCompletionPercent / 100})` }}
                 />
               </div>
@@ -459,25 +468,35 @@ export const DashboardView: React.FC = () => {
                   onClick={() =>
                     navigateTo({ tab: 'grammar', itemId: nextUnfinishedGrammar.id })
                   }
-                  className="text-xs font-medium hue-text hover:underline cursor-pointer text-left"
+                  className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer text-left"
                 >
                   Tiếp theo: {nextUnfinishedGrammar.title} →
                 </button>
               )}
             </div>
 
-            <div className="hue-amber space-y-2 pt-4 border-t border-[var(--border-hairline)]">
+            <div className="space-y-2 pt-4 border-t border-[var(--border-hairline)]">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-[var(--text-secondary)]">
                   4 Kỹ năng VSTEP
                 </span>
-                <span className="font-mono font-semibold tabular-nums hue-text">
+                <span
+                  className={`font-mono font-semibold tabular-nums ${
+                    skillsCompletionPercent >= 100
+                      ? 'text-[var(--positive)]'
+                      : 'text-[var(--text-primary)]'
+                  }`}
+                >
                   {skillsCompletionPercent}%
                 </span>
               </div>
               <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
                 <div
-                  className="h-full w-full hue-fill transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+                  className={`h-full w-full transition-transform duration-300 ease-[var(--ease-out)] origin-left ${
+                    skillsCompletionPercent >= 100
+                      ? 'bg-[var(--positive)]'
+                      : 'bg-[var(--accent)]'
+                  }`}
                   style={{ transform: `scaleX(${skillsCompletionPercent / 100})` }}
                 />
               </div>
@@ -490,7 +509,7 @@ export const DashboardView: React.FC = () => {
                       mode: nextUnfinishedSkill.skill,
                     })
                   }
-                  className="text-xs font-medium hue-text hover:underline cursor-pointer text-left"
+                  className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer text-left"
                 >
                   Tiếp theo: {nextUnfinishedSkill.partLabel} →
                 </button>
@@ -503,7 +522,10 @@ export const DashboardView: React.FC = () => {
               Mẹo nhớ lâu:
             </span>{' '}
             Sau mỗi chặng 10 thẻ,{' '}
-            <mark className="ui-mark">làm ngay Mini-Quiz</mark> để nhớ lâu gấp đôi.
+            <strong className="font-semibold text-[var(--text-primary)]">
+              làm ngay Mini-Quiz
+            </strong>{' '}
+            để nhớ lâu gấp đôi.
           </div>
         </div>
       </div>

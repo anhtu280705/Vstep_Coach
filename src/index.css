@@ -40,7 +40,6 @@
   --hue-cyan-soft: rgba(8, 145, 178, 0.10);
   --hue-orange: #c2410c;
   --hue-orange-soft: rgba(234, 88, 12, 0.10);
-  --mark: rgba(250, 204, 21, 0.45);
 }
 
 .dark {
@@ -81,7 +80,6 @@
   --hue-cyan-soft: rgba(56, 189, 248, 0.14);
   --hue-orange: #fb923c;
   --hue-orange-soft: rgba(251, 146, 60, 0.15);
-  --mark: rgba(250, 204, 21, 0.30);
 }
 
 @layer base {
@@ -238,15 +236,6 @@
   flex-shrink: 0;
   color: var(--hue, var(--text-secondary));
   background-color: var(--hue-soft, var(--bg-raised));
-}
-
-/* Highlighter pen for key words */
-.ui-mark {
-  background: linear-gradient(transparent 55%, var(--mark) 55%);
-  color: inherit;
-  padding: 0 2px;
-  border-radius: 2px;
-  font-weight: 600;
 }
 
 /* Hero card with single-hue tonal wash */

@@ -1,6 +1,6 @@
 import React from 'react';
 
-/** Highlight matching term inside an example sentence using a marker pen style. */
+/** Emphasize matching term inside an example sentence using the accent hue. */
 export function highlightTerm(text: string, term: string): React.ReactNode {
   const t = term.trim();
   if (!t) return text;
@@ -8,9 +8,9 @@ export function highlightTerm(text: string, term: string): React.ReactNode {
   const parts = text.split(new RegExp(`(${escaped}\\w*)`, 'gi'));
   return parts.map((p, i) =>
     i % 2 === 1 ? (
-      <mark key={i} className="ui-mark">
+      <span key={i} className="font-semibold text-[var(--accent)]">
         {p}
-      </mark>
+      </span>
     ) : (
       <React.Fragment key={i}>{p}</React.Fragment>
     )

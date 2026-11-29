@@ -199,14 +199,10 @@ export const RoadmapView: React.FC = () => {
             return (
               <div
                 key={task.id}
-                className={`relative overflow-hidden ui-card rounded-xl p-3.5 pl-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                className={`ui-card rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                   isNext ? 'ui-next' : ''
                 } ${done ? 'bg-[var(--positive-soft)]' : ''}`}
               >
-                <span
-                  className={`absolute left-0 inset-y-0 w-1 ${cat.hue} hue-fill`}
-                />
-
                 <div className="flex items-start gap-3">
                   <button
                     onClick={() => toggleRoadmapTask(task.id)}
@@ -221,7 +217,7 @@ export const RoadmapView: React.FC = () => {
                   </button>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className={`ui-chip ${cat.hue}`}>
+                      <span className="ui-chip">
                         <CatIcon />
                         {cat.label}
                       </span>

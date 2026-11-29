@@ -435,7 +435,7 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
                   Nghĩa tiếng Việt
                 </div>
                 <div className="text-2xl font-semibold text-[var(--text-primary)]">
-                  <mark className="ui-mark">{currentWord.meaning}</mark>
+                  {currentWord.meaning}
                 </div>
               </div>
 
