@@ -3,6 +3,7 @@ import {
   BookOpen,
   Cloud,
   Compass,
+  Flame,
   GraduationCap,
   Layers,
   LogIn,
@@ -57,6 +58,7 @@ export const Sidebar: React.FC = () => {
     setActiveTab,
     updateSettings,
     dueWordsToday,
+    streak,
     currentRoadmapDay,
     daysUntilExam,
     roadmapCompletionPercent,
@@ -69,13 +71,6 @@ export const Sidebar: React.FC = () => {
   const toggleTheme = () => {
     updateSettings({ theme: isDark ? 'light' : 'dark' });
   };
-
-  const countdownBadge =
-    daysUntilExam > 0
-      ? `Còn ${daysUntilExam} ngày`
-      : daysUntilExam === 0
-      ? 'Hôm nay thi'
-      : 'Đã qua ngày thi';
 
   const handleSelect = (id: TabId) => {
     setActiveTab(id);
@@ -98,26 +93,43 @@ export const Sidebar: React.FC = () => {
           </div>
         </div>
 
-        {/* Countdown card */}
-        <div className="ui-card rounded-xl p-3 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-secondary)] font-mono tabular-nums">
-              Ngày {currentRoadmapDay}/14
-            </span>
-            <span className="font-mono font-medium tabular-nums text-[var(--accent)]">
-              {countdownBadge}
-            </span>
+        {/* Countdown Hero Card */}
+        <div className="ui-hero hue-accent rounded-xl p-3 space-y-2">
+          <div className="flex items-baseline gap-1.5">
+            {daysUntilExam > 0 ? (
+              <>
+                <span className="text-2xl font-semibold font-mono tabular-nums text-[var(--accent)] leading-none">
+                  {daysUntilExam}
+                </span>
+                <span className="text-xs text-[var(--text-secondary)]">
+                  ngày đến kỳ thi
+                </span>
+              </>
+            ) : (
+              <span className="text-sm font-semibold text-[var(--accent)]">
+                {daysUntilExam === 0 ? 'Hôm nay thi' : 'Đã qua ngày thi'}
+              </span>
+            )}
           </div>
+
           <div className="w-full h-1 rounded-full bg-[var(--bg-raised)] overflow-hidden">
             <div
               className="h-full w-full bg-[var(--accent)] transition-transform duration-300 ease-[var(--ease-out)] origin-left"
               style={{ transform: `scaleX(${roadmapCompletionPercent / 100})` }}
             />
           </div>
-          <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <span>Tiến độ lộ trình</span>
-            <span className="font-mono tabular-nums">{roadmapCompletionPercent}%</span>
+
+          <div className="flex items-center justify-between text-xs font-mono tabular-nums text-[var(--text-muted)]">
+            <span>Ngày {currentRoadmapDay}/14</span>
+            <span>{roadmapCompletionPercent}%</span>
           </div>
+
+          {streak > 0 && (
+            <div className="flex items-center gap-1.5 hue-orange hue-text text-xs font-medium pt-0.5">
+              <Flame className="w-3.5 h-3.5 shrink-0" />
+              <span className="font-mono tabular-nums">{streak} ngày liên tiếp</span>
+            </div>
+          )}
         </div>
 
         {/* Navigation */}
@@ -128,32 +140,30 @@ export const Sidebar: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => handleSelect(item.id)}
-                className={`w-full h-9 flex items-center justify-between gap-3 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                className={`relative w-full h-9 flex items-center justify-between gap-3 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'ui-active-row border border-[var(--border-hairline)]'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-transparent'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] border border-transparent'
                 }`}
               >
+                {active && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r bg-[var(--accent)]" />
+                )}
                 <span className="flex items-center gap-2.5 min-w-0">
                   <span
                     className={
-                      active ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
+                      active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
                     }
                   >
                     {item.icon}
                   </span>
                   <span className="truncate">{item.label}</span>
                 </span>
-                <span className="flex items-center gap-2 shrink-0">
-                  {item.id === 'vocab' && dueWordsToday.length > 0 && (
-                    <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                      {dueWordsToday.length}
-                    </span>
-                  )}
-                  {active && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                  )}
-                </span>
+                {item.id === 'vocab' && dueWordsToday.length > 0 && (
+                  <span className="ui-chip hue-pink font-mono tabular-nums shrink-0">
+                    {dueWordsToday.length}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -249,7 +259,7 @@ export const Sidebar: React.FC = () => {
             <span className="font-semibold text-[var(--text-primary)] text-sm">
               VSTEP Coach
             </span>
-            <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
+            <span className="ui-chip hue-blue font-mono tabular-nums">
               Ngày {currentRoadmapDay}/14
             </span>
           </div>
@@ -314,7 +324,7 @@ export const Sidebar: React.FC = () => {
               {item.icon}
               <span className="mt-0.5 truncate max-w-full px-1">{item.shortLabel}</span>
               {item.id === 'vocab' && dueWordsToday.length > 0 && (
-                <span className="absolute top-1 right-3 w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                <span className="absolute top-1 right-3 w-1.5 h-1.5 rounded-full bg-[var(--hue-pink)]" />
               )}
             </button>
           );

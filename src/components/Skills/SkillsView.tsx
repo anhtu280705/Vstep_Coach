@@ -24,6 +24,13 @@ import { ReadingPractice } from './ReadingPractice';
 import { SpeakingPractice } from './SpeakingPractice';
 import { Task2TemplateGuide } from './Task2TemplateGuide';
 
+const SKILL_HUE: Record<SkillType, string> = {
+  listening: 'hue-cyan',
+  reading: 'hue-green',
+  writing: 'hue-amber',
+  speaking: 'hue-pink',
+};
+
 const SKILL_ORDER: { id: SkillType; icon: React.ReactNode }[] = [
   { id: 'listening', icon: <Headphones className="w-4 h-4 shrink-0" /> },
   { id: 'reading', icon: <BookOpenCheck className="w-4 h-4 shrink-0" /> },
@@ -83,6 +90,7 @@ export const SkillsView: React.FC = () => {
   const isTask2Guide = activeGuide.id === 'writing-task2-opinion';
   const meta = SKILL_META[activeSkill];
   const progress = state.skillProgress[activeGuide.id];
+  const activeHue = SKILL_HUE[activeSkill];
 
   const handleChangeSkill = (skill: SkillType) => {
     setActiveSkill(skill);
@@ -104,7 +112,7 @@ export const SkillsView: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <header className="pb-5 border-b border-[var(--border-hairline)]">
-        <h1 className="text-2xl sm:text-[28px] leading-tight font-medium text-[var(--text-primary)]">
+        <h1 className="text-2xl sm:text-[28px] leading-tight font-semibold text-[var(--text-primary)]">
           Chiến thuật làm bài 4 Kỹ năng VSTEP
         </h1>
         <p className="text-sm text-[var(--text-secondary)] mt-1">
@@ -116,6 +124,7 @@ export const SkillsView: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {SKILL_ORDER.map((s) => {
           const isActive = activeSkill === s.id;
+          const hue = SKILL_HUE[s.id];
           const sGuides = SKILL_GUIDES.filter((g) => g.skill === s.id);
           const doneCount = sGuides.filter(
             (g) => state.skillProgress[g.id]?.mastered
@@ -125,32 +134,22 @@ export const SkillsView: React.FC = () => {
             <button
               key={s.id}
               onClick={() => handleChangeSkill(s.id)}
-              className={`p-4 rounded-xl border text-left transition-colors cursor-pointer ${
+              className={`${hue} p-4 rounded-xl border text-left transition-colors cursor-pointer ${
                 isActive
-                  ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                  ? 'hue-border hue-bg-soft'
                   : 'ui-card hover:border-[var(--border-strong)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 font-medium text-sm text-[var(--text-primary)]">
-                  <span
-                    className={
-                      isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
-                    }
-                  >
-                    {s.icon}
-                  </span>
+                <span className="flex items-center gap-2.5 font-semibold text-sm text-[var(--text-primary)]">
+                  <span className="ui-tile">{s.icon}</span>
                   {SKILL_META[s.id].label}
                 </span>
-                <span
-                  className={`text-xs font-mono tabular-nums ${
-                    isActive ? 'text-[var(--accent)] font-medium' : 'text-[var(--text-muted)]'
-                  }`}
-                >
+                <span className="ui-chip font-mono tabular-nums">
                   {doneCount}/{sGuides.length}
                 </span>
               </div>
-              <div className="text-xs mt-1.5 text-[var(--text-secondary)]">
+              <div className="text-xs mt-2 text-[var(--text-secondary)]">
                 {SKILL_META[s.id].duration}
               </div>
             </button>
@@ -161,10 +160,10 @@ export const SkillsView: React.FC = () => {
       {/* Skill Overview Banner */}
       <div className="ui-raised rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
         <span>
-          <span className="font-medium text-[var(--text-primary)]">{meta.labelVi}:</span>{' '}
+          <span className="font-semibold text-[var(--text-primary)]">{meta.labelVi}:</span>{' '}
           {meta.structure}
         </span>
-        <span className="font-mono tabular-nums text-[var(--accent)] font-medium">
+        <span className={`ui-chip ${activeHue} font-mono tabular-nums`}>
           Thời gian thi: {meta.duration}
         </span>
       </div>
@@ -181,22 +180,22 @@ export const SkillsView: React.FC = () => {
                 onClick={() => setSelectedGuideId(g.id)}
                 className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                    ? `${activeHue} hue-border hue-bg-soft`
                     : 'ui-card hover:border-[var(--border-strong)]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
-                    <span className="text-xs font-medium text-[var(--accent)]">
+                    <span className={`${activeHue} text-xs font-medium hue-text`}>
                       {g.partLabel}
                     </span>
-                    <div className="font-medium text-sm text-[var(--text-primary)]">
+                    <div className="font-semibold text-sm text-[var(--text-primary)]">
                       {g.title}
                     </div>
                     <div className="text-xs text-[var(--text-muted)]">{g.duration}</div>
                   </div>
                   {isDone && (
-                    <CheckCircle2 className="w-4 h-4 text-[var(--positive)] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[var(--positive)] shrink-0 mt-0.5 ui-pop" />
                   )}
                 </div>
               </button>
@@ -209,10 +208,10 @@ export const SkillsView: React.FC = () => {
             {/* Guide Title & Mastered Button */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
               <div className="space-y-1">
-                <div className="text-xs font-medium text-[var(--accent)]">
+                <div className={`${activeHue} text-xs font-medium hue-text`}>
                   {activeGuide.partLabel} · {activeGuide.duration}
                 </div>
-                <h2 className="text-xl font-medium text-[var(--text-primary)]">
+                <h2 className="text-xl font-semibold text-[var(--text-primary)]">
                   {activeGuide.title}
                 </h2>
                 <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -223,7 +222,7 @@ export const SkillsView: React.FC = () => {
                 onClick={() => toggleSkillMastered(activeGuide.id)}
                 className={`shrink-0 h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   progress?.mastered
-                    ? 'bg-[var(--positive-soft)] text-[var(--positive)] border-[var(--positive)]'
+                    ? 'hue-green hue-bg-soft hue-text hue-border'
                     : 'ui-btn-secondary'
                 }`}
               >
@@ -303,7 +302,7 @@ export const SkillsView: React.FC = () => {
               <>
                 {/* Step-by-step Strategy */}
                 <div className="space-y-2.5">
-                  <h3 className="text-sm font-medium text-[var(--text-primary)] flex items-center gap-1.5">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                     <ListChecks className="w-4 h-4 text-[var(--text-muted)]" />
                     Quy trình từng bước làm bài
                   </h3>
@@ -313,7 +312,9 @@ export const SkillsView: React.FC = () => {
                         key={i}
                         className="ui-raised flex items-start gap-3 rounded-xl p-3 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed"
                       >
-                        <span className="w-6 h-6 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-mono font-medium flex items-center justify-center shrink-0">
+                        <span
+                          className={`ui-tile ${activeHue} !w-6 !h-6 !rounded-md text-xs font-mono font-semibold`}
+                        >
                           {i + 1}
                         </span>
                         <span className="text-[var(--text-primary)]">{step}</span>
@@ -323,8 +324,8 @@ export const SkillsView: React.FC = () => {
                 </div>
 
                 {/* Common Traps */}
-                <div className="rounded-xl bg-[var(--negative-soft)] border border-[var(--border-hairline)] p-4 space-y-2">
-                  <h3 className="text-xs font-medium text-[var(--negative)] flex items-center gap-1.5">
+                <div className="hue-pink hue-bg-soft rounded-xl border border-[var(--border-hairline)] p-4 space-y-2">
+                  <h3 className="text-xs font-semibold hue-text flex items-center gap-1.5">
                     <AlertCircle className="w-4 h-4" />
                     Bẫy thường gặp &amp; Cách né
                   </h3>
@@ -339,7 +340,7 @@ export const SkillsView: React.FC = () => {
                 {activeGuide.templates.map((tpl) => (
                   <div key={tpl.label} className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-medium text-[var(--text-primary)]">
+                      <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                         {tpl.label}
                       </h3>
                       <button
@@ -389,8 +390,10 @@ export const SkillsView: React.FC = () => {
                 ))}
 
                 {/* Sample / Example */}
-                <div className="ui-raised rounded-xl p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent)]">
+                <div
+                  className={`${activeHue} ui-raised rounded-xl p-4 space-y-2 border-l-[3px] border-l-[var(--hue)]`}
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-semibold hue-text">
                     <FileText className="w-4 h-4" />
                     {activeGuide.sample.title}
                   </div>
@@ -401,7 +404,7 @@ export const SkillsView: React.FC = () => {
 
                 {/* Self-check Checklist */}
                 <div className="space-y-2.5 pt-2 border-t border-[var(--border-hairline)]">
-                  <h3 className="text-sm font-medium text-[var(--text-primary)]">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Checklist tự kiểm tra trước khi nộp bài
                   </h3>
                   <div className="space-y-2">
@@ -418,7 +421,7 @@ export const SkillsView: React.FC = () => {
                           }`}
                         >
                           {checked ? (
-                            <CheckSquare className="w-4 h-4 text-[var(--positive)] shrink-0" />
+                            <CheckSquare className="w-4 h-4 text-[var(--positive)] shrink-0 ui-pop" />
                           ) : (
                             <Square className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
                           )}

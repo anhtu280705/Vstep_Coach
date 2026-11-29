@@ -52,19 +52,19 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
   return (
     <div className="ui-card rounded-xl p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
       {/* Left: Daily minutes progress */}
-      <div className="lg:col-span-5 space-y-2">
+      <div className="hue-blue lg:col-span-5 space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="flex items-center gap-2 font-medium text-[var(--text-secondary)]">
-            <Clock className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+            <Clock className="w-4 h-4 hue-text shrink-0" />
             Thời lượng học ngày {dayNumber}/14
           </span>
-          <span className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
+          <span className="font-mono font-semibold tabular-nums hue-text">
             {doneMinutes}/{totalMinutes}p ({timePct}%)
           </span>
         </div>
         <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
           <div
-            className="h-full w-full bg-[var(--accent)] transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+            className="h-full w-full hue-fill transition-transform duration-300 ease-[var(--ease-out)] origin-left"
             style={{ transform: `scaleX(${timePct / 100})` }}
           />
         </div>
@@ -76,8 +76,14 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
       {/* Right: Focus Timer */}
       <div className="lg:col-span-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 lg:pl-5 lg:border-l border-[var(--border-hairline)]">
         <div className="space-y-2">
-          <div className="text-xs font-medium text-[var(--text-secondary)]">
-            Đồng hồ tập trung
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+            <span>Đồng hồ tập trung</span>
+            {running && (
+              <span className="ui-chip hue-accent">
+                <span className="ui-live-dot" />
+                Đang tập trung
+              </span>
+            )}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {FOCUS_PRESETS.map((p, idx) => (
@@ -88,10 +94,10 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
                   setSecondsLeft(p.seconds);
                   setRunning(false);
                 }}
-                className={`h-8 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                className={`h-8 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors border ${
                   presetIdx === idx
-                    ? 'ui-active-row border border-[var(--border-strong)]'
-                    : 'bg-transparent border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]'
+                    ? 'hue-accent hue-bg-soft hue-border hue-text'
+                    : 'bg-transparent border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]'
                 }`}
               >
                 {p.label}
@@ -102,9 +108,11 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
 
         <div className="flex items-center gap-2.5 self-start sm:self-center">
           <span
-            className={`font-mono text-2xl font-medium tabular-nums ${
+            className={`font-mono text-2xl font-semibold tabular-nums ${
               secondsLeft === 0
                 ? 'text-[var(--positive)]'
+                : running
+                ? 'text-[var(--accent)]'
                 : 'text-[var(--text-primary)]'
             }`}
           >

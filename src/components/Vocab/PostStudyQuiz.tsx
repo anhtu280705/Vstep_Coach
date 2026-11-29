@@ -21,6 +21,7 @@ import {
   QuizQuestionItem,
 } from '../../utils/quizGenerator';
 import { speakText } from '../../utils/tts';
+import { highlightTerm } from '../../utils/highlight';
 
 interface PostStudyQuizProps {
   title: string;
@@ -234,44 +235,51 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
   if (finished) {
     const correctCount = answers.filter((a) => a.isCorrect).length;
     const scorePct = Math.round((correctCount / questions.length) * 100);
+    const scoreHue =
+      scorePct >= 80 ? 'hue-green' : scorePct >= 50 ? 'hue-amber' : 'hue-pink';
+    const feedbackLine =
+      scorePct >= 80
+        ? 'Xuất sắc — nhớ rất chắc'
+        : scorePct >= 50
+        ? 'Khá tốt — ôn lại vài từ sai là chắc'
+        : 'Ôn lại các từ sai ngay để không quên';
 
     return (
       <div className="max-w-2xl mx-auto ui-card rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-2">
           {checkpointBadge && (
-            <div className="text-xs font-mono text-[var(--accent)]">
-              {checkpointBadge}
-            </div>
+            <div className="ui-chip hue-accent mx-auto">{checkpointBadge}</div>
           )}
-          <div className="w-12 h-12 mx-auto rounded-xl bg-[var(--bg-raised)] border border-[var(--border-hairline)] text-[var(--accent)] flex items-center justify-center">
+          <div className={`ui-tile ${scoreHue} !w-12 !h-12 mx-auto`}>
             <Award className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-medium text-[var(--text-primary)]">
+          <h2 className="text-xl font-semibold text-[var(--text-primary)]">
             {onContinueNextChunk
               ? `Hoàn thành ôn tập ${activeWords.length} từ vừa học`
               : 'Hoàn thành bài ôn tập'}
           </h2>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-[var(--text-primary)] font-medium">{feedbackLine}</p>
+          <p className="text-xs text-[var(--text-secondary)]">
             {title} · Trạng thái từng từ đã lưu tự động vào lịch ôn SRS.
           </p>
         </div>
 
         <div className="grid grid-cols-3 gap-3 text-center">
-          <div className="ui-raised rounded-xl p-3">
-            <div className="text-xs text-[var(--text-muted)]">Điểm số</div>
-            <div className="text-2xl font-medium font-mono tabular-nums text-[var(--accent)] mt-1">
+          <div className={`${scoreHue} hue-bg-soft rounded-xl p-3 border border-[var(--border-hairline)]`}>
+            <div className="text-xs hue-text">Điểm số</div>
+            <div className="text-3xl font-semibold font-mono tabular-nums hue-text mt-1">
               {scorePct}%
             </div>
           </div>
-          <div className="rounded-xl p-3 bg-[var(--positive-soft)] border border-[var(--border-hairline)]">
-            <div className="text-xs text-[var(--positive)]">Trả lời đúng</div>
-            <div className="text-2xl font-medium font-mono tabular-nums text-[var(--positive)] mt-1">
+          <div className="hue-green hue-bg-soft rounded-xl p-3 border border-[var(--border-hairline)]">
+            <div className="text-xs hue-text">Trả lời đúng</div>
+            <div className="text-3xl font-semibold font-mono tabular-nums hue-text mt-1">
               {correctCount}
             </div>
           </div>
-          <div className="rounded-xl p-3 bg-[var(--negative-soft)] border border-[var(--border-hairline)]">
-            <div className="text-xs text-[var(--negative)]">Cần xem lại</div>
-            <div className="text-2xl font-medium font-mono tabular-nums text-[var(--negative)] mt-1">
+          <div className="hue-pink hue-bg-soft rounded-xl p-3 border border-[var(--border-hairline)]">
+            <div className="text-xs hue-text">Cần xem lại</div>
+            <div className="text-3xl font-semibold font-mono tabular-nums hue-text mt-1">
               {wrongWords.length}
             </div>
           </div>
@@ -279,19 +287,19 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
 
         {wrongWords.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-sm font-medium text-[var(--text-primary)]">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               Các từ làm sai trong chặng này
             </h3>
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {wrongWords.map((w) => (
                 <div
                   key={w.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--negative-soft)]"
+                  className="hue-pink hue-bg-soft flex items-center justify-between gap-3 p-3 rounded-lg border border-[var(--border-hairline)]"
                 >
                   <div>
-                    <div className="font-medium text-sm text-[var(--text-primary)]">
+                    <div className="font-semibold text-sm text-[var(--text-primary)]">
                       {w.word}{' '}
-                      <span className="font-mono text-xs text-[var(--text-muted)]">
+                      <span className="font-mono text-xs font-normal text-[var(--text-muted)]">
                         {w.ipa}
                       </span>
                     </div>
@@ -358,12 +366,12 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
 
   const kindBadge =
     currentQ.kind === 'meaning'
-      ? { label: 'Chọn nghĩa đúng', icon: <HelpCircle className="w-3.5 h-3.5" /> }
+      ? { label: 'Chọn nghĩa đúng', icon: <HelpCircle /> }
       : currentQ.kind === 'word'
-      ? { label: 'Chọn từ đúng nghĩa', icon: <HelpCircle className="w-3.5 h-3.5" /> }
+      ? { label: 'Chọn từ đúng nghĩa', icon: <HelpCircle /> }
       : currentQ.kind === 'type'
-      ? { label: 'Điền từ đúng nghĩa', icon: <Keyboard className="w-3.5 h-3.5" /> }
-      : { label: 'Nghe và chọn từ', icon: <Ear className="w-3.5 h-3.5" /> };
+      ? { label: 'Điền từ đúng nghĩa', icon: <Keyboard /> }
+      : { label: 'Nghe và chọn từ', icon: <Ear /> };
 
   const progressRatio = (currentIndex + (isAnswered ? 1 : 0)) / questions.length;
 
@@ -381,7 +389,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
 
         <div className="flex items-center gap-3 text-xs">
           {checkpointBadge && (
-            <span className="text-[var(--accent)] font-medium">{checkpointBadge}</span>
+            <span className="ui-chip hue-accent">{checkpointBadge}</span>
           )}
           <span className="font-mono tabular-nums text-[var(--text-muted)]">
             Câu {currentIndex + 1}/{questions.length}
@@ -400,7 +408,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
       {/* Question Card */}
       <div className="ui-card rounded-2xl p-6 space-y-5">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--bg-raised)] text-[var(--text-secondary)]">
+          <span className="ui-chip hue-blue">
             {kindBadge.icon}
             {kindBadge.label}
           </span>
@@ -435,7 +443,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
               <Volume2 className="w-6 h-6" />
             </button>
           )}
-          <h3 className="text-lg sm:text-xl font-medium text-[var(--text-primary)] leading-snug">
+          <h3 className="text-lg sm:text-xl font-semibold text-[var(--text-primary)] leading-snug">
             {currentQ.promptTitle}
           </h3>
           <p className="text-sm text-[var(--text-secondary)]">{currentQ.promptSub}</p>
@@ -456,7 +464,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-mono text-[var(--accent)] font-medium bg-[var(--accent-soft)] px-2.5 py-1 rounded-md">
+              <span className="ui-chip hue-blue font-mono">
                 Gợi ý: {buildHintMask(currentQ.wordObj.word, hintLevel)} (
                 {currentQ.wordObj.word.length} ký tự)
               </span>
@@ -509,13 +517,13 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                 }`}
               >
                 {typeCorrect ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 ui-pop" />
                 ) : (
                   <XCircle className="w-4 h-4 shrink-0" />
                 )}
                 <div>
                   {typeCorrect ? (
-                    <span>Chính xác</span>
+                    <span className="ui-chip hue-green">Chính xác</span>
                   ) : (
                     <span>
                       Đáp án đúng:{' '}
@@ -572,7 +580,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                     </div>
                   </div>
                   {selectedWordId !== null && isCorrectOpt && (
-                    <CheckCircle2 className="w-4 h-4 text-[var(--positive)] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[var(--positive)] shrink-0 ui-pop" />
                   )}
                   {selectedWordId !== null && isPicked && !isCorrectOpt && (
                     <XCircle className="w-4 h-4 text-[var(--negative)] shrink-0" />
@@ -586,14 +594,16 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
         {/* Feedback & Next */}
         {isAnswered && (
           <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs text-[var(--text-secondary)] space-y-0.5">
+            <div className="text-xs text-[var(--text-secondary)] space-y-1">
               <div>
-                <span className="font-medium text-[var(--text-primary)]">
+                <span className="font-semibold text-[var(--text-primary)]">
                   {currentQ.wordObj.word}
                 </span>{' '}
                 ({currentQ.wordObj.pos}): {currentQ.wordObj.meaning}
               </div>
-              <div className="text-[var(--text-muted)]">{currentQ.wordObj.example}</div>
+              <div className="text-[var(--text-secondary)]">
+                {highlightTerm(currentQ.wordObj.example, currentQ.wordObj.word)}
+              </div>
             </div>
             <button
               onClick={handleNext}

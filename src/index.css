@@ -28,6 +28,19 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.08);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --hue-blue: #1d4ed8;
+  --hue-blue-soft: rgba(29, 78, 216, 0.09);
+  --hue-green: #047857;
+  --hue-green-soft: rgba(4, 120, 87, 0.10);
+  --hue-amber: #b45309;
+  --hue-amber-soft: rgba(217, 119, 6, 0.12);
+  --hue-pink: #be185d;
+  --hue-pink-soft: rgba(219, 39, 119, 0.10);
+  --hue-cyan: #0e7490;
+  --hue-cyan-soft: rgba(8, 145, 178, 0.10);
+  --hue-orange: #c2410c;
+  --hue-orange-soft: rgba(234, 88, 12, 0.10);
+  --mark: rgba(250, 204, 21, 0.45);
 }
 
 .dark {
@@ -56,6 +69,19 @@
   --shadow-sm: none;
   --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.45);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --hue-blue: #6094fa;
+  --hue-blue-soft: rgba(96, 148, 250, 0.15);
+  --hue-green: #3ecf8e;
+  --hue-green-soft: rgba(62, 207, 142, 0.14);
+  --hue-amber: #f5b942;
+  --hue-amber-soft: rgba(245, 185, 66, 0.14);
+  --hue-pink: #f472b6;
+  --hue-pink-soft: rgba(244, 114, 182, 0.14);
+  --hue-cyan: #38bdf8;
+  --hue-cyan-soft: rgba(56, 189, 248, 0.14);
+  --hue-orange: #fb923c;
+  --hue-orange-soft: rgba(251, 146, 60, 0.15);
+  --mark: rgba(250, 204, 21, 0.30);
 }
 
 @layer base {
@@ -167,6 +193,92 @@
 
 .ui-fade-in {
   animation: ui-fade-rise 260ms var(--ease-out);
+}
+
+.hue-blue { --hue: var(--hue-blue); --hue-soft: var(--hue-blue-soft); }
+.hue-green { --hue: var(--hue-green); --hue-soft: var(--hue-green-soft); }
+.hue-amber { --hue: var(--hue-amber); --hue-soft: var(--hue-amber-soft); }
+.hue-pink { --hue: var(--hue-pink); --hue-soft: var(--hue-pink-soft); }
+.hue-cyan { --hue: var(--hue-cyan); --hue-soft: var(--hue-cyan-soft); }
+.hue-orange { --hue: var(--hue-orange); --hue-soft: var(--hue-orange-soft); }
+.hue-accent { --hue: var(--accent); --hue-soft: var(--accent-soft); }
+.hue-text { color: var(--hue); }
+.hue-fill { background-color: var(--hue); }
+.hue-bg-soft { background-color: var(--hue-soft); }
+.hue-border { border-color: var(--hue) !important; }
+
+/* "Ô chữ nổi" colored badge */
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--hue, var(--text-secondary));
+  background-color: var(--hue-soft, var(--bg-raised));
+}
+.ui-chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Colored icon tile */
+.ui-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  color: var(--hue, var(--text-secondary));
+  background-color: var(--hue-soft, var(--bg-raised));
+}
+
+/* Highlighter pen for key words */
+.ui-mark {
+  background: linear-gradient(transparent 55%, var(--mark) 55%);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+/* Hero card with single-hue tonal wash */
+.ui-hero {
+  background: linear-gradient(135deg, var(--hue-soft, var(--accent-soft)) 0%, transparent 60%), var(--bg-card);
+  border: 1px solid color-mix(in srgb, var(--hue, var(--accent)) 30%, transparent);
+}
+
+/* Next-up item ring */
+.ui-next {
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);
+}
+
+/* Completion pop + live dot */
+@keyframes ui-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.ui-pop {
+  animation: ui-pop 320ms var(--ease-out);
+}
+@keyframes ui-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.ui-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent);
+  animation: ui-live 1.4s ease-in-out infinite;
 }
 
 /* 3D Flashcard Flip Utilities */

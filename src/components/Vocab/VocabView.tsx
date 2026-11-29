@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Briefcase,
   Building2,
+  Check,
   Cpu,
   Edit3,
   Feather,
@@ -32,6 +33,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { VocabWord } from '../../types';
 import { speakText } from '../../utils/tts';
+import { highlightTerm } from '../../utils/highlight';
 import { FlashcardSession } from './FlashcardSession';
 import { PostStudyQuiz } from './PostStudyQuiz';
 import { CustomWordModal } from './CustomWordModal';
@@ -41,6 +43,15 @@ type VocabViewMode =
   | { type: 'home' }
   | { type: 'flashcard'; title: string; words: VocabWord[] }
   | { type: 'quiz'; title: string; words: VocabWord[] };
+
+const TOPIC_HUES = [
+  'hue-blue',
+  'hue-green',
+  'hue-amber',
+  'hue-pink',
+  'hue-cyan',
+  'hue-orange',
+];
 
 const TOPIC_ICONS: Record<string, React.ReactNode> = {
   GraduationCap: <GraduationCap className="w-4 h-4" />,
@@ -186,30 +197,15 @@ export const VocabView: React.FC = () => {
     );
   }
 
-  const getStatusIndicator = (wordId: string) => {
+  const getStatusChip = (wordId: string) => {
     const p = state.vocabProgress[wordId];
     if (!p || p.status === 'new') {
-      return (
-        <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-          Chưa học
-        </span>
-      );
+      return <span className="ui-chip">Chưa học</span>;
     }
     if (p.status === 'mastered') {
-      return (
-        <span className="inline-flex items-center gap-1.5 text-xs text-[var(--positive)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--positive)]" />
-          Đã thuộc
-        </span>
-      );
+      return <span className="ui-chip hue-green">Đã thuộc</span>;
     }
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-[var(--warning)]">
-        <span className="w-1.5 h-1.5 rounded-full bg-[var(--warning)]" />
-        Đang ôn
-      </span>
-    );
+    return <span className="ui-chip hue-amber">Đang ôn</span>;
   };
 
   return (
@@ -217,7 +213,7 @@ export const VocabView: React.FC = () => {
       {/* Header */}
       <header className="pb-5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-[28px] leading-tight font-medium text-[var(--text-primary)]">
+          <h1 className="text-2xl sm:text-[28px] leading-tight font-semibold text-[var(--text-primary)]">
             Kho từ vựng VSTEP B1–B2 ({allWords.length} từ)
           </h1>
           <p className="text-sm text-[var(--text-secondary)] mt-1">
@@ -246,26 +242,32 @@ export const VocabView: React.FC = () => {
         </div>
       </header>
 
-      {/* SRS Due Banner */}
-      <div className="ui-card rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0">
-            <RotateCcw className="w-4 h-4 text-[var(--text-secondary)]" />
+      {/* SRS Due Hero Banner */}
+      <div
+        className={`ui-hero ${
+          dueWordsToday.length > 0 ? 'hue-pink' : 'hue-green'
+        } rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+      >
+        <div className="flex items-start gap-3.5">
+          <div className="ui-tile">
+            <RotateCcw className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-medium text-sm sm:text-base text-[var(--text-primary)] flex items-center gap-2">
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  dueWordsToday.length > 0
-                    ? 'bg-[var(--warning)]'
-                    : 'bg-[var(--positive)]'
-                }`}
-              />
-              {dueWordsToday.length > 0
-                ? `Có ${dueWordsToday.length} từ cần ôn tập hôm nay (SRS)`
-                : 'Chưa có thẻ nào quá hạn ôn tập hôm nay'}
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            {dueWordsToday.length > 0 ? (
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="text-3xl font-semibold font-mono tabular-nums hue-text leading-none">
+                  {dueWordsToday.length}
+                </span>
+                <span className="font-semibold text-sm sm:text-base text-[var(--text-primary)]">
+                  từ cần ôn hôm nay
+                </span>
+              </div>
+            ) : (
+              <h2 className="font-semibold text-sm sm:text-base text-[var(--text-primary)]">
+                Sạch thẻ đến hạn hôm nay
+              </h2>
+            )}
+            <p className="text-xs text-[var(--text-secondary)] mt-1">
               {dueWordsToday.length > 0
                 ? 'Lịch lặp lại ngắt quãng chọn các từ sắp quên để ôn lại đúng thời điểm.'
                 : 'Chọn một chủ đề bên dưới để học từng chặng 10 từ mới và làm Mini-Quiz.'}
@@ -362,7 +364,8 @@ export const VocabView: React.FC = () => {
       {/* Topic Grid OR Word Table */}
       {filterTab === 'topics' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {allTopics.map((topic) => {
+          {allTopics.map((topic, index) => {
+            const hue = TOPIC_HUES[index % 6];
             const topicWords = allWords.filter((w) => w.topicId === topic.id);
             const mastered = topicWords.filter(
               (w) => state.vocabProgress[w.id]?.status === 'mastered'
@@ -380,26 +383,36 @@ export const VocabView: React.FC = () => {
             return (
               <div
                 key={topic.id}
-                className="ui-card rounded-xl p-5 flex flex-col justify-between space-y-4 hover:border-[var(--border-strong)] transition-colors"
+                className={`${hue} ui-card rounded-xl p-5 flex flex-col justify-between space-y-4 hover:border-[var(--border-strong)] transition-colors`}
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center shrink-0">
+                      <div className="ui-tile">
                         {TOPIC_ICONS[topic.iconName] ?? <Layers className="w-4 h-4" />}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-medium text-[var(--text-primary)] text-base truncate">
+                        <h3 className="font-semibold text-[var(--text-primary)] text-base truncate">
                           {topic.title}
                         </h3>
-                        <p className="text-xs text-[var(--text-secondary)]">
-                          {topic.titleVi}
-                        </p>
+                        <p className="text-xs font-medium hue-text">{topic.titleVi}</p>
                       </div>
                     </div>
-                    <span className="text-xs font-mono tabular-nums text-[var(--text-muted)] shrink-0">
-                      {topicWords.length} từ
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {pct === 100 ? (
+                        <span className="ui-chip hue-green">
+                          <Check />
+                          Đã thuộc hết
+                        </span>
+                      ) : learning > 0 ? (
+                        <span className="ui-chip hue-amber font-mono tabular-nums">
+                          Đang ôn {learning}
+                        </span>
+                      ) : null}
+                      <span className="ui-chip font-mono tabular-nums">
+                        {topicWords.length} từ
+                      </span>
+                    </div>
                   </div>
 
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -410,15 +423,14 @@ export const VocabView: React.FC = () => {
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-[var(--text-muted)] font-mono tabular-nums">
                         Đã thuộc {mastered}/{topicWords.length}
-                        {learning > 0 && ` · Đang ôn ${learning}`}
                       </span>
-                      <span className="font-mono font-medium tabular-nums text-[var(--accent)]">
+                      <span className="font-mono font-semibold tabular-nums hue-text">
                         {pct}%
                       </span>
                     </div>
                     <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
                       <div
-                        className="h-full w-full bg-[var(--accent)] transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+                        className="h-full w-full hue-fill transition-transform duration-300 ease-[var(--ease-out)] origin-left"
                         style={{ transform: `scaleX(${pct / 100})` }}
                       />
                     </div>
@@ -509,28 +521,33 @@ export const VocabView: React.FC = () => {
                     key={w.id}
                     className="ui-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="space-y-1 min-w-0">
+                    <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-[var(--text-primary)] text-base">
+                        <span className="font-semibold text-[var(--text-primary)] text-base">
                           {w.word}
                         </span>
                         <span className="font-mono text-xs text-[var(--text-muted)]">
                           {w.ipa}
                         </span>
-                        <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-secondary)]">
-                          {w.pos} · {w.level}
+                        <span
+                          className={`ui-chip font-mono ${
+                            w.level === 'B2' ? 'hue-blue' : 'hue-cyan'
+                          }`}
+                        >
+                          {w.level}
                         </span>
-                        {getStatusIndicator(w.id)}
+                        <span className="ui-chip font-mono">{w.pos}</span>
+                        {getStatusChip(w.id)}
                         {w.isCustom && (
-                          <span className="text-xs font-mono text-[var(--accent)]">
-                            · Cá nhân
-                          </span>
+                          <span className="ui-chip hue-orange">Cá nhân</span>
                         )}
                       </div>
                       <div className="text-sm text-[var(--text-primary)] font-medium">
                         {w.meaning}
                       </div>
-                      <div className="text-xs text-[var(--text-secondary)]">{w.example}</div>
+                      <div className="text-xs text-[var(--text-secondary)]">
+                        {highlightTerm(w.example, w.word)}
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">

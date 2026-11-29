@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  CheckCircle2,
   Keyboard,
   RotateCcw,
   Star,
+  Trophy,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -12,6 +12,7 @@ import { useApp } from '../../context/AppContext';
 import { VocabEase, VocabWord } from '../../types';
 import { getNextIntervalLabel } from '../../utils/srs';
 import { isTtsSupported, speakText, stopSpeaking } from '../../utils/tts';
+import { highlightTerm } from '../../utils/highlight';
 import { PostStudyQuiz } from './PostStudyQuiz';
 
 interface FlashcardSessionProps {
@@ -188,11 +189,11 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
   if (phase === 'all_done') {
     return (
       <div className="max-w-xl mx-auto ui-card rounded-2xl p-6 sm:p-8 text-center space-y-6">
-        <div className="w-12 h-12 mx-auto rounded-xl bg-[var(--positive-soft)] text-[var(--positive)] flex items-center justify-center">
-          <CheckCircle2 className="w-6 h-6" />
+        <div className="ui-tile hue-green !w-12 !h-12 mx-auto">
+          <Trophy className="w-6 h-6" />
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-xl font-medium text-[var(--text-primary)]">
+          <h2 className="text-xl font-semibold text-[var(--text-primary)]">
             Hoàn thành trọn vẹn {words.length} từ
           </h2>
           <p className="text-sm text-[var(--text-secondary)]">
@@ -201,21 +202,21 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
         </div>
 
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl p-3 bg-[var(--negative-soft)] border border-[var(--border-hairline)]">
-            <div className="text-xs text-[var(--negative)]">Chưa nhớ</div>
-            <div className="text-xl font-medium font-mono tabular-nums text-[var(--negative)] mt-1">
+          <div className="hue-pink hue-bg-soft rounded-xl p-3 border border-[var(--border-hairline)]">
+            <div className="text-xs hue-text">Chưa nhớ</div>
+            <div className="text-xl font-semibold font-mono tabular-nums hue-text mt-1">
               {sessionRatings.again}
             </div>
           </div>
-          <div className="rounded-xl p-3 bg-[var(--warning-soft)] border border-[var(--border-hairline)]">
-            <div className="text-xs text-[var(--warning)]">Còn phân vân</div>
-            <div className="text-xl font-medium font-mono tabular-nums text-[var(--warning)] mt-1">
+          <div className="hue-amber hue-bg-soft rounded-xl p-3 border border-[var(--border-hairline)]">
+            <div className="text-xs hue-text">Còn phân vân</div>
+            <div className="text-xl font-semibold font-mono tabular-nums hue-text mt-1">
               {sessionRatings.hard}
             </div>
           </div>
-          <div className="rounded-xl p-3 bg-[var(--positive-soft)] border border-[var(--border-hairline)]">
-            <div className="text-xs text-[var(--positive)]">Đã thuộc</div>
-            <div className="text-xl font-medium font-mono tabular-nums text-[var(--positive)] mt-1">
+          <div className="hue-green hue-bg-soft rounded-xl p-3 border border-[var(--border-hairline)]">
+            <div className="text-xs hue-text">Đã thuộc</div>
+            <div className="text-xl font-semibold font-mono tabular-nums hue-text mt-1">
               {sessionRatings.good}
             </div>
           </div>
@@ -311,12 +312,9 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
       {/* Chunk & Checkpoint Progress Bar */}
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-          <span className="font-mono tabular-nums font-medium text-[var(--accent)]">
+          <span className="ui-chip hue-accent font-mono tabular-nums">
             Chặng {chunkIndex + 1}/{chunks.length} · Thẻ {cardIndex + 1}/
-            {currentChunk.length}{' '}
-            <span className="text-[var(--text-muted)] font-normal">
-              (Tổng {globalIndex + 1}/{words.length})
-            </span>
+            {currentChunk.length} (Tổng {globalIndex + 1}/{words.length})
           </span>
           <span>
             {remainingInChunk > 0
@@ -338,7 +336,7 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
         </div>
       )}
 
-      {/* Tactile 3D Flip Study Card (Moment 1) */}
+      {/* Tactile 3D Flip Study Card */}
       <div className="perspective-1000">
         <div
           onClick={() => setFlipped((f) => !f)}
@@ -349,13 +347,15 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
           {/* Front Face */}
           <div className="ui-card absolute inset-0 backface-hidden rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--border-hairline)]">
-              <div className="flex items-center gap-2 text-xs font-mono">
-                <span className="px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`ui-chip font-mono ${
+                    currentWord.level === 'B2' ? 'hue-blue' : 'hue-cyan'
+                  }`}
+                >
                   {currentWord.level}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-secondary)]">
-                  {currentWord.pos}
-                </span>
+                <span className="ui-chip font-mono">{currentWord.pos}</span>
               </div>
               <button
                 type="button"
@@ -377,7 +377,7 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
             </div>
 
             <div className="text-center space-y-3 my-auto">
-              <h2 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] tracking-tight">
+              <h2 className="text-4xl sm:text-5xl font-semibold text-[var(--text-primary)] tracking-tight">
                 {currentWord.word}
               </h2>
               <div className="font-mono text-base text-[var(--text-muted)]">
@@ -434,8 +434,8 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
                 <div className="text-xs font-medium text-[var(--text-muted)] mb-1">
                   Nghĩa tiếng Việt
                 </div>
-                <div className="text-xl font-semibold text-[var(--accent)]">
-                  {currentWord.meaning}
+                <div className="text-2xl font-semibold text-[var(--text-primary)]">
+                  <mark className="ui-mark">{currentWord.meaning}</mark>
                 </div>
               </div>
 
@@ -457,7 +457,7 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
                   </button>
                 </div>
                 <p className="text-sm font-medium text-[var(--text-primary)]">
-                  “{currentWord.example}”
+                  “{highlightTerm(currentWord.example, currentWord.word)}”
                 </p>
                 <p className="text-xs text-[var(--text-secondary)]">
                   {currentWord.exampleVi}
@@ -471,10 +471,7 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {currentWord.collocations.map((col) => (
-                      <span
-                        key={col}
-                        className="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--bg-raised)] text-[var(--text-secondary)] border border-[var(--border-hairline)]"
-                      >
+                      <span key={col} className="ui-chip hue-blue">
                         {col}
                       </span>
                     ))}
@@ -490,43 +487,43 @@ export const FlashcardSession: React.FC<FlashcardSessionProps> = ({
         </div>
       </div>
 
-      {/* SRS Rating Buttons */}
+      {/* SRS Rating Buttons (colored by default) */}
       <div className="grid grid-cols-3 gap-3">
         <button
           onClick={() => handleRate('again')}
-          className="ui-card rounded-xl p-3 hover:border-[var(--negative)] hover:bg-[var(--negative-soft)] text-center transition-colors cursor-pointer"
+          className="hue-pink hue-bg-soft border hue-border rounded-xl p-3 text-center hover:opacity-90 transition-opacity cursor-pointer"
         >
-          <div className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-[var(--negative)]">
+          <div className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold hue-text">
             <kbd className="ui-keycap">1</kbd>
             <span>Chưa nhớ</span>
           </div>
-          <div className="text-xs font-mono text-[var(--text-muted)] mt-1">
+          <div className="text-xs font-mono text-[var(--text-secondary)] mt-1">
             {getNextIntervalLabel(cardProgress, 'again')}
           </div>
         </button>
 
         <button
           onClick={() => handleRate('hard')}
-          className="ui-card rounded-xl p-3 hover:border-[var(--warning)] hover:bg-[var(--warning-soft)] text-center transition-colors cursor-pointer"
+          className="hue-amber hue-bg-soft border hue-border rounded-xl p-3 text-center hover:opacity-90 transition-opacity cursor-pointer"
         >
-          <div className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-[var(--warning)]">
+          <div className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold hue-text">
             <kbd className="ui-keycap">2</kbd>
             <span>Còn phân vân</span>
           </div>
-          <div className="text-xs font-mono text-[var(--text-muted)] mt-1">
+          <div className="text-xs font-mono text-[var(--text-secondary)] mt-1">
             {getNextIntervalLabel(cardProgress, 'hard')}
           </div>
         </button>
 
         <button
           onClick={() => handleRate('good')}
-          className="ui-card rounded-xl p-3 hover:border-[var(--positive)] hover:bg-[var(--positive-soft)] text-center transition-colors cursor-pointer"
+          className="hue-green hue-bg-soft border hue-border rounded-xl p-3 text-center hover:opacity-90 transition-opacity cursor-pointer"
         >
-          <div className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-[var(--positive)]">
+          <div className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold hue-text">
             <kbd className="ui-keycap">3</kbd>
             <span>Đã thuộc</span>
           </div>
-          <div className="text-xs font-mono text-[var(--text-muted)] mt-1">
+          <div className="text-xs font-mono text-[var(--text-secondary)] mt-1">
             {getNextIntervalLabel(cardProgress, 'good')}
           </div>
         </button>

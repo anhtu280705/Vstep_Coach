@@ -4,6 +4,7 @@ import { Check, Copy, FileText } from 'lucide-react';
 interface EssayTypeInfo {
   id: 'opinion' | 'discussion' | 'adv' | 'cause';
   num: string;
+  hue: string;
   name: string;
   vi: string;
   cues: string;
@@ -20,6 +21,7 @@ const TASK2_ESSAY_TYPES: EssayTypeInfo[] = [
   {
     id: 'opinion',
     num: '1',
+    hue: 'hue-blue',
     name: 'Opinion',
     vi: 'Nêu quan điểm',
     cues: '“Do you agree or disagree?” · “To what extent do you agree or disagree?”',
@@ -36,6 +38,7 @@ const TASK2_ESSAY_TYPES: EssayTypeInfo[] = [
   {
     id: 'discussion',
     num: '2',
+    hue: 'hue-cyan',
     name: 'Discussion',
     vi: 'Thảo luận 2 chiều',
     cues: '“Discuss both views and give your own opinion.”',
@@ -54,6 +57,7 @@ const TASK2_ESSAY_TYPES: EssayTypeInfo[] = [
   {
     id: 'adv',
     num: '3',
+    hue: 'hue-amber',
     name: 'Adv & Disadv',
     vi: 'Lợi ích & Hạn chế',
     cues: '“Discuss the advantages and disadvantages...” · “Do advantages outweigh disadvantages?”',
@@ -70,6 +74,7 @@ const TASK2_ESSAY_TYPES: EssayTypeInfo[] = [
   {
     id: 'cause',
     num: '4',
+    hue: 'hue-pink',
     name: 'Causes & Solutions',
     vi: 'Nguyên nhân & Giải pháp',
     cues: '“What are the reasons/effects and what solutions can be taken?”',
@@ -112,6 +117,8 @@ export const Task2TemplateGuide: React.FC = () => {
     }
   };
 
+  const jointHighlightCls = `${cur.hue} hue-bg-soft hue-text font-semibold px-1 py-0.5 rounded`;
+
   return (
     <div className="space-y-4">
       {/* 4 Essay Type Selector Cards */}
@@ -123,15 +130,15 @@ export const Task2TemplateGuide: React.FC = () => {
               key={item.id}
               type="button"
               onClick={() => setSelectedId(item.id)}
-              className={`text-left px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
+              className={`${item.hue} text-left px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
                 isActive
-                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                  ? 'hue-border hue-bg-soft text-[var(--text-primary)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-raised)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
               }`}
             >
               <div
-                className={`text-xs font-medium ${
-                  isActive ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
+                className={`text-xs font-semibold ${
+                  isActive ? 'hue-text' : 'text-[var(--text-primary)]'
                 }`}
               >
                 {item.num}. {item.name}
@@ -147,23 +154,23 @@ export const Task2TemplateGuide: React.FC = () => {
       {/* Selected Essay Type Summary Card */}
       <div className="ui-raised rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
-          <h3 className="text-sm font-medium text-[var(--text-primary)]">
+          <h3 className={`text-sm font-semibold ${cur.hue} hue-text`}>
             {cur.num}. {cur.name} ({cur.vi})
           </h3>
-          <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
+          <span className={`ui-chip ${cur.hue} font-mono tabular-nums`}>
             4 đoạn · ≥ 250 từ · 40 phút
           </span>
         </div>
 
         <div className="text-xs sm:text-sm space-y-2.5">
           <div>
-            <span className="font-medium text-[var(--accent)]">Dấu hiệu đề: </span>
+            <span className={`font-semibold ${cur.hue} hue-text`}>Dấu hiệu đề: </span>
             <span className="text-[var(--text-primary)]">{cur.cues}</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="ui-card rounded-lg p-3">
-              <div className="text-xs font-medium text-[var(--text-primary)] mb-1">
+              <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">
                 Body 1 (~90–110 từ)
               </div>
               <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -171,7 +178,7 @@ export const Task2TemplateGuide: React.FC = () => {
               </div>
             </div>
             <div className="ui-card rounded-lg p-3">
-              <div className="text-xs font-medium text-[var(--text-primary)] mb-1">
+              <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">
                 Body 2 (~90–110 từ)
               </div>
               <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -180,8 +187,8 @@ export const Task2TemplateGuide: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-lg bg-[var(--warning-soft)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)]">
-            <span className="font-medium text-[var(--warning)]">Lưu ý ăn điểm: </span>
+          <div className="hue-amber hue-bg-soft rounded-lg border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)]">
+            <span className="font-semibold hue-text">Lưu ý ăn điểm: </span>
             {cur.tip}
           </div>
         </div>
@@ -191,16 +198,15 @@ export const Task2TemplateGuide: React.FC = () => {
       <div className="ui-raised rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
           <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-              <FileText className="w-4 h-4 text-[var(--accent)]" />
+            <div className={`flex items-center gap-1.5 text-xs font-semibold ${cur.hue} hue-text`}>
+              <FileText className="w-4 h-4" />
               Bài mẫu chung dễ nhớ · Dạng {cur.name}
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
               <span className="font-mono">
                 ~150 từ cố định · điền ý ~9–10 từ/ô là &gt;260 từ
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[var(--accent-soft)] border border-[var(--accent)] inline-block" />
+              <span className={`ui-chip ${cur.hue}`}>
                 Phần tô màu = 3 khớp nối đổi theo dạng đề
               </span>
             </div>
@@ -233,9 +239,7 @@ export const Task2TemplateGuide: React.FC = () => {
             <p>
               Nowadays, [viết lại chủ đề] has become a very popular topic in modern life.
               Many people talk about this issue today.{' '}
-              <span className="font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-1 py-0.5 rounded">
-                {cur.thesis}
-              </span>
+              <span className={jointHighlightCls}>{cur.thesis}</span>
             </p>
           </div>
 
@@ -244,12 +248,10 @@ export const Task2TemplateGuide: React.FC = () => {
               Đoạn 2 — Body 1 (~45 từ khung)
             </div>
             <p>
-              <span className="font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-1 py-0.5 rounded">
-                {cur.b1Topic}
-              </span>{' '}
-              First of all, it is clear that [Ý 1A]. This is because [giải thích 1A]. For
-              example, [ví dụ 1A], and this shows how important it is. Second, another
-              important point is that [Ý 1B]. As a result, this can lead to [kết quả 1B].
+              <span className={jointHighlightCls}>{cur.b1Topic}</span> First of all, it is
+              clear that [Ý 1A]. This is because [giải thích 1A]. For example, [ví dụ 1A],
+              and this shows how important it is. Second, another important point is that
+              [Ý 1B]. As a result, this can lead to [kết quả 1B].
             </p>
           </div>
 
@@ -258,12 +260,10 @@ export const Task2TemplateGuide: React.FC = () => {
               Đoạn 3 — Body 2 (~41 từ khung)
             </div>
             <p>
-              <span className="font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-1 py-0.5 rounded">
-                {cur.b2Topic}
-              </span>{' '}
-              To begin with, one main point to think about is that [Ý 2A]. In fact, [giải
-              thích 2A]. For instance, [ví dụ 2A], which makes this point even clearer.
-              Besides, we should also remember that [Ý 2B]. Because of this, [kết quả 2B].
+              <span className={jointHighlightCls}>{cur.b2Topic}</span> To begin with, one
+              main point to think about is that [Ý 2A]. In fact, [giải thích 2A]. For
+              instance, [ví dụ 2A], which makes this point even clearer. Besides, we
+              should also remember that [Ý 2B]. Because of this, [kết quả 2B].
             </p>
           </div>
 
@@ -272,11 +272,9 @@ export const Task2TemplateGuide: React.FC = () => {
               Đoạn 4 — Kết bài (~32 từ khung)
             </div>
             <p>
-              <span className="font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-1 py-0.5 rounded">
-                {cur.concl}
-              </span>{' '}
-              Therefore, both people and the government should think carefully about this
-              issue to get the best result.
+              <span className={jointHighlightCls}>{cur.concl}</span> Therefore, both
+              people and the government should think carefully about this issue to get the
+              best result.
             </p>
           </div>
         </div>
@@ -285,7 +283,7 @@ export const Task2TemplateGuide: React.FC = () => {
       {/* Quick Reference Table of 3 Joints + Easy Connectors */}
       <div className="ui-card rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs sm:text-sm font-medium text-[var(--text-primary)]">
+          <h3 className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
             Bảng tra nhanh 3 khớp nối cho cả 4 dạng đề
           </h3>
           <span className="text-xs text-[var(--text-muted)]">
@@ -310,14 +308,14 @@ export const Task2TemplateGuide: React.FC = () => {
                   <tr
                     key={row.id}
                     onClick={() => setSelectedId(row.id)}
-                    className={`cursor-pointer transition-colors ${
-                      isActive
-                        ? 'bg-[var(--accent-soft)]'
-                        : 'hover:bg-[var(--bg-raised)]'
+                    className={`${row.hue} cursor-pointer transition-colors ${
+                      isActive ? 'hue-bg-soft' : 'hover:bg-[var(--bg-raised)]'
                     }`}
                   >
-                    <td className="py-2.5 pr-3 align-top font-medium text-[var(--text-primary)] whitespace-nowrap">
-                      {row.num}. {row.name}
+                    <td className="py-2.5 pr-3 align-top font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                      <span className={isActive ? 'hue-text' : ''}>
+                        {row.num}. {row.name}
+                      </span>
                       <div className="font-normal text-xs text-[var(--text-muted)]">
                         {row.vi}
                       </div>
@@ -327,15 +325,11 @@ export const Task2TemplateGuide: React.FC = () => {
                     </td>
                     <td className="py-2.5 pr-3 align-top text-[var(--text-secondary)] space-y-1">
                       <div>
-                        <span className="font-mono font-medium text-[var(--accent)]">
-                          B1:
-                        </span>{' '}
+                        <span className="font-mono font-semibold hue-text">B1:</span>{' '}
                         {row.b1Topic}
                       </div>
                       <div>
-                        <span className="font-mono font-medium text-[var(--accent)]">
-                          B2:
-                        </span>{' '}
+                        <span className="font-mono font-semibold hue-text">B2:</span>{' '}
                         {row.b2Topic}
                       </div>
                     </td>
@@ -351,20 +345,20 @@ export const Task2TemplateGuide: React.FC = () => {
 
         {/* Compact Easy Connectors Box */}
         <div className="ui-raised rounded-lg p-3 space-y-1.5 text-xs">
-          <div className="font-medium text-[var(--text-primary)]">
+          <div className="font-semibold text-[var(--text-primary)]">
             Bộ từ nối dễ thuộc trong 10 phút
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[var(--text-secondary)]">
             <div>
-              <span className="font-medium text-[var(--text-primary)]">Body 1:</span>{' '}
+              <span className="font-semibold text-[var(--text-primary)]">Body 1:</span>{' '}
               First of all → This is because → For example → Second → As a result
             </div>
             <div>
-              <span className="font-medium text-[var(--text-primary)]">Body 2:</span>{' '}
+              <span className="font-semibold text-[var(--text-primary)]">Body 2:</span>{' '}
               To begin with → In fact → For instance → Besides → Because of this
             </div>
             <div>
-              <span className="font-medium text-[var(--text-primary)]">Kết bài:</span>{' '}
+              <span className="font-semibold text-[var(--text-primary)]">Kết bài:</span>{' '}
               In conclusion → Therefore
             </div>
           </div>

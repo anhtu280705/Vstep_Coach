@@ -77,7 +77,7 @@ export const GrammarView: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <header className="pb-5 border-b border-[var(--border-hairline)]">
-        <h1 className="text-2xl sm:text-[28px] leading-tight font-medium text-[var(--text-primary)]">
+        <h1 className="text-2xl sm:text-[28px] leading-tight font-semibold text-[var(--text-primary)]">
           Ngữ pháp trọng tâm VSTEP B1–B2
         </h1>
         <p className="text-sm text-[var(--text-secondary)] mt-1">
@@ -97,7 +97,7 @@ export const GrammarView: React.FC = () => {
                 onClick={() => handleSelectTopic(g.id)}
                 className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                    ? 'hue-green hue-border hue-bg-soft'
                     : 'ui-card hover:border-[var(--border-strong)]'
                 }`}
               >
@@ -105,11 +105,15 @@ export const GrammarView: React.FC = () => {
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
                       <span className="text-[var(--text-muted)]">{idx + 1}</span>
-                      <span className="px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-secondary)]">
+                      <span
+                        className={`ui-chip font-mono ${
+                          g.level === 'B2' ? 'hue-blue' : 'hue-cyan'
+                        }`}
+                      >
                         {g.level}
                       </span>
                     </div>
-                    <div className="font-medium text-sm text-[var(--text-primary)]">
+                    <div className="font-semibold text-sm text-[var(--text-primary)]">
                       {g.title}
                     </div>
                     <div className="text-xs text-[var(--text-secondary)] line-clamp-1">
@@ -118,12 +122,12 @@ export const GrammarView: React.FC = () => {
                   </div>
                   <div className="shrink-0 flex flex-col items-end gap-1">
                     {gp?.completed ? (
-                      <CheckCircle2 className="w-4 h-4 text-[var(--positive)]" />
+                      <CheckCircle2 className="w-4 h-4 text-[var(--positive)] ui-pop" />
                     ) : (
                       <Circle className="w-4 h-4 text-[var(--text-muted)]" />
                     )}
                     {gp && gp.attempts > 0 && (
-                      <span className="text-xs font-mono tabular-nums text-[var(--positive)]">
+                      <span className="ui-chip hue-green font-mono tabular-nums">
                         {gp.bestScore}%
                       </span>
                     )}
@@ -141,7 +145,11 @@ export const GrammarView: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
               <div>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="px-2 py-0.5 rounded font-mono bg-[var(--bg-raised)] text-[var(--text-secondary)]">
+                  <span
+                    className={`ui-chip font-mono ${
+                      topic.level === 'B2' ? 'hue-blue' : 'hue-cyan'
+                    }`}
+                  >
                     Mục tiêu {topic.level}
                   </span>
                   {progress && progress.attempts > 0 && (
@@ -150,7 +158,7 @@ export const GrammarView: React.FC = () => {
                     </span>
                   )}
                 </div>
-                <h2 className="text-xl font-medium text-[var(--text-primary)] mt-1.5">
+                <h2 className="text-xl font-semibold text-[var(--text-primary)] mt-1.5">
                   {topic.title}
                 </h2>
                 <p className="text-sm text-[var(--text-secondary)] mt-1">
@@ -162,7 +170,7 @@ export const GrammarView: React.FC = () => {
                 onClick={() => toggleGrammarCompleted(topic.id)}
                 className={`shrink-0 h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   progress?.completed
-                    ? 'bg-[var(--positive-soft)] text-[var(--positive)] border-[var(--positive)]'
+                    ? 'hue-green hue-bg-soft hue-text hue-border'
                     : 'ui-btn-secondary'
                 }`}
               >
@@ -173,16 +181,14 @@ export const GrammarView: React.FC = () => {
 
             {/* Formulas */}
             <div className="space-y-2.5">
-              <h3 className="text-sm font-medium text-[var(--text-primary)]">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Công thức cốt lõi
               </h3>
               <div className="grid grid-cols-1 gap-2.5">
                 {topic.formulas.map((f) => (
-                  <div key={f.label} className="ui-raised rounded-xl p-3.5 space-y-1.5">
-                    <div className="text-xs font-medium text-[var(--accent)]">
-                      {f.label}
-                    </div>
-                    <div className="font-mono text-xs sm:text-sm font-medium text-[var(--text-primary)] bg-[var(--bg-card)] px-2.5 py-1.5 rounded-lg border border-[var(--border-hairline)]">
+                  <div key={f.label} className="ui-raised rounded-xl p-3.5 space-y-2">
+                    <span className="ui-chip hue-green">{f.label}</span>
+                    <div className="font-mono text-xs sm:text-sm font-semibold text-[var(--text-primary)] bg-[var(--bg-card)] px-3 py-2 rounded-lg border border-[var(--border-hairline)] border-l-[3px] border-l-[var(--hue-green)]">
                       {f.structure}
                     </div>
                     <div className="text-xs text-[var(--text-secondary)]">
@@ -196,7 +202,7 @@ export const GrammarView: React.FC = () => {
             {/* Signal words + VSTEP usage */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <div className="ui-raised rounded-xl p-4 space-y-2">
-                <div className="text-xs font-medium text-[var(--text-primary)]">
+                <div className="text-xs font-semibold text-[var(--text-primary)]">
                   Dấu hiệu &amp; Quy tắc nhớ nhanh
                 </div>
                 <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc pl-4">
@@ -206,9 +212,9 @@ export const GrammarView: React.FC = () => {
                 </ul>
               </div>
 
-              <div className="ui-raised rounded-xl p-4 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                  <Lightbulb className="w-4 h-4 text-[var(--accent)]" />
+              <div className="hue-amber hue-bg-soft rounded-xl p-4 border border-[var(--border-hairline)] space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                  <Lightbulb className="w-4 h-4 hue-text" />
                   Ứng dụng ăn điểm VSTEP
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -219,7 +225,7 @@ export const GrammarView: React.FC = () => {
 
             {/* Common mistakes */}
             <div className="space-y-2.5">
-              <h3 className="text-sm font-medium text-[var(--text-primary)] flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-[var(--warning)]" />
                 Lỗi sai thường gặp cần tránh
               </h3>
@@ -227,14 +233,19 @@ export const GrammarView: React.FC = () => {
                 {topic.commonMistakes.map((m, i) => (
                   <div
                     key={i}
-                    className="ui-raised rounded-xl p-3.5 space-y-1 text-xs"
+                    className="ui-raised rounded-xl p-3.5 space-y-2 text-xs"
                   >
-                    <div className="text-[var(--negative)]">
-                      <span className="font-medium">Sai:</span>{' '}
-                      <span className="line-through">{m.wrong}</span>
+                    <div className="flex items-start gap-2">
+                      <span className="ui-chip hue-pink shrink-0">Sai</span>
+                      <span className="line-through text-[var(--text-muted)] pt-0.5">
+                        {m.wrong}
+                      </span>
                     </div>
-                    <div className="text-[var(--positive)]">
-                      <span className="font-medium">Đúng:</span> {m.right}
+                    <div className="flex items-start gap-2">
+                      <span className="ui-chip hue-green shrink-0">Đúng</span>
+                      <span className="font-medium text-[var(--text-primary)] pt-0.5">
+                        {m.right}
+                      </span>
                     </div>
                     <div className="text-[var(--text-secondary)] pt-0.5">
                       → {m.reason}
@@ -249,7 +260,7 @@ export const GrammarView: React.FC = () => {
           <div className="ui-card rounded-xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
               <div>
-                <h3 className="text-base font-medium text-[var(--text-primary)]">
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">
                   Bài tập vận dụng ({topic.quiz.length} câu)
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -257,12 +268,10 @@ export const GrammarView: React.FC = () => {
                 </p>
               </div>
               {submitted && (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <span
-                    className={`font-mono text-xs font-medium tabular-nums ${
-                      currentScorePct >= 65
-                        ? 'text-[var(--positive)]'
-                        : 'text-[var(--negative)]'
+                    className={`ui-chip font-mono tabular-nums ${
+                      currentScorePct >= 65 ? 'hue-green' : 'hue-pink'
                     }`}
                   >
                     Kết quả: {currentScorePct}%
@@ -282,10 +291,7 @@ export const GrammarView: React.FC = () => {
               {topic.quiz.map((q, qIdx) => {
                 const picked = quizAnswers[q.id];
                 return (
-                  <div
-                    key={q.id}
-                    className="ui-raised rounded-xl p-4 space-y-3"
-                  >
+                  <div key={q.id} className="ui-raised rounded-xl p-4 space-y-3">
                     <div className="text-sm font-medium text-[var(--text-primary)]">
                       Câu {qIdx + 1}: {q.question}
                     </div>
@@ -326,7 +332,7 @@ export const GrammarView: React.FC = () => {
                               {opt}
                             </span>
                             {submitted && isCorrect && (
-                              <CheckCircle2 className="w-4 h-4 text-[var(--positive)] shrink-0" />
+                              <CheckCircle2 className="w-4 h-4 text-[var(--positive)] shrink-0 ui-pop" />
                             )}
                             {submitted && isSelected && !isCorrect && (
                               <XCircle className="w-4 h-4 text-[var(--negative)] shrink-0" />
@@ -338,7 +344,7 @@ export const GrammarView: React.FC = () => {
 
                     {submitted && (
                       <div className="text-xs bg-[var(--bg-card)] border border-[var(--border-hairline)] rounded-lg p-3 text-[var(--text-secondary)]">
-                        <span className="font-medium text-[var(--text-primary)]">
+                        <span className="font-semibold text-[var(--text-primary)]">
                           Giải thích:
                         </span>{' '}
                         {q.explanation}
