@@ -83,11 +83,11 @@ export const Sidebar: React.FC = () => {
         {/* Brand */}
         <div className="flex items-center gap-3 px-2 pt-1">
           <div className="w-8 h-8 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-sm shrink-0">
-            V
+            T
           </div>
           <div className="min-w-0">
             <div className="font-semibold text-[var(--text-primary)] leading-tight text-base">
-              VSTEP Coach
+              ATUS Coach
             </div>
             <p className="text-xs text-[var(--text-muted)]">Mục tiêu B1–B2 · 14 ngày</p>
           </div>
@@ -253,11 +253,11 @@ export const Sidebar: React.FC = () => {
       <header className="lg:hidden sticky top-0 z-30 bg-[var(--bg-sidebar)] border-b border-[var(--border-hairline)] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-xs">
-            V
+            T
           </div>
           <div className="flex items-center gap-2">
             <span className="font-semibold text-[var(--text-primary)] text-sm">
-              VSTEP Coach
+              ATUS Coach
             </span>
             <span className="ui-chip hue-blue font-mono tabular-nums">
               Ngày {currentRoadmapDay}/14

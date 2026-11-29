@@ -45,7 +45,7 @@ export const SettingsView: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `vstep-b1b2-backup-${getTodayStr()}.json`;
+    a.download = `atus-coach-backup-${getTodayStr()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setStatusMsg({
