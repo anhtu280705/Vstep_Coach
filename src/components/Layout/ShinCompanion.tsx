@@ -1,162 +1,859 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useApp } from '../../context/AppContext';
 
-const SPRITE_W = 84;
-const SPRITE_H = 102;
-const VIEWPORT_PAD = 48;
-const WALK_SPEED = 42; // px per second (unhurried sleepy shuffle)
+const CANVAS_PX = 164;
+const VIEWPORT_PAD = 18;
+const CURSOR_OFFSET = 78;
+const MAX_SPEED = 320;
 
-interface Waypoint {
-  x: number;
-  y: number;
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
 }
 
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
+function lerpAngle(a: number, b: number, t: number): number {
+  let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  return a + diff * t;
 }
 
-function pickWaypoint(curX: number, curY: number): Waypoint {
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
+function createPajamaTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
 
-  const minX = VIEWPORT_PAD;
-  const maxX = Math.max(minX + 40, vw - SPRITE_W - VIEWPORT_PAD);
-  const minY = VIEWPORT_PAD + 20;
-  const maxY = Math.max(minY + 40, vh - SPRITE_H - VIEWPORT_PAD);
+  ctx.fillStyle = '#edf1f7';
+  ctx.fillRect(0, 0, 512, 256);
 
-  // Try a few times to pick a waypoint at least 110px away so Shin visibly strolls
-  for (let i = 0; i < 6; i++) {
-    const x = minX + Math.random() * (maxX - minX);
-    const y = minY + Math.random() * (maxY - minY);
-    if (Math.hypot(x - curX, y - curY) >= 110) {
-      return { x, y };
+  // Note: Three.js LatheGeometry maps u=0 / u=1 (x=0 / x=512) to +Z (front center)
+  const motifs = [
+    // Front (+Z, wrapping around x=0/512)
+    { type: 'circle', color: '#22c55e', x: 468, y: 120, r: 22 },
+    { type: 'triangle', color: '#ef4444', x: 44, y: 128, r: 24 },
+    { type: 'rect', color: '#facc15', x: 506, y: 184, r: 19 },
+    { type: 'rect', color: '#facc15', x: -6, y: 184, r: 19 },
+    // Sides & Back
+    { type: 'rect', color: '#facc15', x: 118, y: 158, r: 21 },
+    { type: 'triangle', color: '#ef4444', x: 186, y: 92, r: 23 },
+    { type: 'circle', color: '#22c55e', x: 256, y: 132, r: 24 },
+    { type: 'rect', color: '#facc15', x: 318, y: 174, r: 20 },
+    { type: 'triangle', color: '#ef4444', x: 392, y: 112, r: 22 },
+  ];
+
+  for (const m of motifs) {
+    ctx.fillStyle = m.color;
+    ctx.strokeStyle = '#1f232c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    if (m.type === 'circle') {
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+    } else if (m.type === 'rect') {
+      ctx.roundRect(m.x - m.r, m.y - m.r, m.r * 2, m.r * 2, 4);
+    } else {
+      ctx.moveTo(m.x, m.y - m.r);
+      ctx.lineTo(m.x + m.r, m.y + m.r * 0.85);
+      ctx.lineTo(m.x - m.r, m.y + m.r * 0.85);
+      ctx.closePath();
     }
+    ctx.fill();
+    ctx.stroke();
   }
-  return {
-    x: minX + Math.random() * (maxX - minX),
-    y: minY + Math.random() * (maxY - minY),
-  };
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+
+function createPillowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#bae8da';
+  ctx.fillRect(0, 0, 256, 256);
+
+  const grad = ctx.createRadialGradient(128, 128, 22, 128, 128, 96);
+  grad.addColorStop(0, '#fde68a');
+  grad.addColorStop(0.65, '#f5f0c8');
+  grad.addColorStop(1, '#bae8da');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(128, 128, 86, 104, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createBlushTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, 'rgba(244, 114, 148, 0.55)');
+  grad.addColorStop(0.6, 'rgba(244, 114, 148, 0.20)');
+  grad.addColorStop(1, 'rgba(244, 114, 148, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.18)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createZzzTexture(label: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d')!;
+  ctx.font = '700 40px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+  ctx.strokeText(label, 32, 34);
+  ctx.fillStyle = '#93c5fd';
+  ctx.fillText(label, 32, 34);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 /**
- * Sleepy Shin-chan companion holding a frilly pillow who shuffles around the
- * viewport and occasionally pauses to doze. Toggleable via `settings.showDragon`.
+ * Interactive 3D Three.js companion: sleepy Shin-chan holding a frilly pillow,
+ * steering fluidly toward the user's cursor with natural 3D turning, look-at
+ * head tracking, jog lean, click hops, and sleepy dozing.
  */
 export const ShinCompanion: React.FC = () => {
   const { state } = useApp();
   const showCompanion = state.settings.showDragon;
-
-  const actorRef = useRef<HTMLDivElement | null>(null);
-  const bodyRef = useRef<HTMLDivElement | null>(null);
-  const leftFootRef = useRef<SVGGElement | null>(null);
-  const rightFootRef = useRef<SVGGElement | null>(null);
-
-  const [isDozing, setIsDozing] = useState(false);
+  const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!showCompanion) return undefined;
+    const host = hostRef.current;
+    if (!showCompanion || !host) return undefined;
 
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    const pos = {
-      x: clamp(vw - 150, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vw - SPRITE_W - VIEWPORT_PAD)),
-      y: clamp(vh - 160, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vh - SPRITE_H - VIEWPORT_PAD)),
+    const disposables: Array<{ dispose: () => void }> = [];
+    const track = <T extends { dispose: () => void }>(item: T): T => {
+      disposables.push(item);
+      return item;
     };
-    let target = pickWaypoint(pos.x, pos.y);
-    let facing = target.x >= pos.x ? -1 : 1; // Artwork faces right by default? Artwork cheek faces right, pillow on left -> 1 faces right-ish
-    let mode: 'walk' | 'doze' = 'walk';
-    let dozeUntil = 0;
-    let walkPhase = 0;
+
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(CANVAS_PX, CANVAS_PX);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = `${CANVAS_PX}px`;
+    renderer.domElement.style.height = `${CANVAS_PX}px`;
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmrem.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    roomEnv.dispose();
+    pmrem.dispose();
+    disposables.push(envRT);
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
+    camera.position.set(0, 1.02, 4.65);
+    camera.lookAt(0, 0.84, 0);
+
+    // 3-point soft vinyl studio lighting
+    const hemi = new THREE.HemisphereLight('#fff7ed', '#94a3b8', 0.9);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight('#fff8ee', 1.45);
+    keyLight.position.set(2.5, 4.2, 3.8);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight('#93c5fd', 1.15);
+    rimLight.position.set(-2.8, 2.2, -2.5);
+    scene.add(rimLight);
+
+    // Shared vinyl/clay materials
+    const skinMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: '#f8cba8',
+        roughness: 0.56,
+        metalness: 0,
+        clearcoat: 0.14,
+        clearcoatRoughness: 0.5,
+      })
+    );
+    const hairMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: '#1b1b20',
+        roughness: 0.65,
+        metalness: 0.02,
+        clearcoat: 0.12,
+      })
+    );
+    const darkFeatureMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: '#141418',
+        roughness: 0.18,
+        clearcoat: 0.5,
+      })
+    );
+    const catchlightMat = track(new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+
+    const pajamaTex = track(createPajamaTexture());
+    const pajamaMat = track(
+      new THREE.MeshPhysicalMaterial({
+        map: pajamaTex,
+        roughness: 0.78,
+        metalness: 0,
+        clearcoat: 0.05,
+      })
+    );
+    const whiteCottonMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: '#edf1f7',
+        roughness: 0.78,
+      })
+    );
+    const pillowTex = track(createPillowTexture());
+    const pillowMat = track(
+      new THREE.MeshPhysicalMaterial({
+        map: pillowTex,
+        roughness: 0.72,
+        clearcoat: 0.06,
+      })
+    );
+    const ruffleMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: '#b2e5d6',
+        roughness: 0.72,
+      })
+    );
+    const outlineMat = track(
+      new THREE.MeshBasicMaterial({
+        color: '#27272e',
+        side: THREE.BackSide,
+      })
+    );
+
+    // Ground Contact Shadow (follows root X/Z, shrinks during hop)
+    const shadowTex = track(createShadowTexture());
+    const shadowMat = track(
+      new THREE.MeshBasicMaterial({
+        map: shadowTex,
+        transparent: true,
+        depthWrite: false,
+      })
+    );
+    const shadowGeo = track(new THREE.PlaneGeometry(1.15, 1.15));
+    const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+    shadowMesh.rotation.x = -Math.PI / 2;
+    shadowMesh.position.y = 0.01;
+    scene.add(shadowMesh);
+
+    // Character Rig Hierarchy
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    const bodyPivot = new THREE.Group();
+    rootGroup.add(bodyPivot);
+
+    const torsoGroup = new THREE.Group();
+    torsoGroup.position.set(0, 0.44, 0);
+    bodyPivot.add(torsoGroup);
+
+    // Pajama torso (chibi cozy A-line Lathe)
+    const torsoPts = [
+      new THREE.Vector2(0.0, 0.01),
+      new THREE.Vector2(0.24, 0.02),
+      new THREE.Vector2(0.28, 0.18),
+      new THREE.Vector2(0.25, 0.42),
+      new THREE.Vector2(0.21, 0.56),
+      new THREE.Vector2(0.0, 0.58),
+    ];
+    const torsoGeo = track(new THREE.LatheGeometry(torsoPts, 32));
+    const torsoMesh = new THREE.Mesh(torsoGeo, pajamaMat);
+    torsoMesh.scale.set(1.04, 1, 0.88);
+    torsoGroup.add(torsoMesh);
+
+    const torsoOutline = new THREE.Mesh(torsoGeo, outlineMat);
+    torsoOutline.scale.set(1.09, 1.03, 0.93);
+    torsoOutline.position.y = -0.008;
+    torsoGroup.add(torsoOutline);
+
+    // Soft pajama shorts pelvis cap
+    const pelvisGeo = track(new THREE.SphereGeometry(0.26, 28, 20));
+    const pelvisMesh = new THREE.Mesh(pelvisGeo, pajamaMat);
+    pelvisMesh.scale.set(1.02, 0.52, 0.86);
+    pelvisMesh.position.set(0, 0.02, 0);
+    torsoGroup.add(pelvisMesh);
+
+    // Articulated Legs
+    const cuffGeo = track(new THREE.CylinderGeometry(0.105, 0.12, 0.17, 20));
+    const calfGeo = track(new THREE.CapsuleGeometry(0.062, 0.11, 8, 16));
+    const footGeo = track(new THREE.SphereGeometry(0.086, 20, 16));
+
+    const buildLeg = (xSign: number) => {
+      const legGroup = new THREE.Group();
+      legGroup.position.set(xSign * 0.13, 0.43, 0);
+
+      const cuff = new THREE.Mesh(cuffGeo, whiteCottonMat);
+      cuff.position.y = -0.07;
+      legGroup.add(cuff);
+      const cuffOutline = new THREE.Mesh(cuffGeo, outlineMat);
+      cuffOutline.position.y = -0.07;
+      cuffOutline.scale.set(1.08, 1.04, 1.08);
+      legGroup.add(cuffOutline);
+
+      const calf = new THREE.Mesh(calfGeo, skinMat);
+      calf.position.y = -0.23;
+      legGroup.add(calf);
+
+      const foot = new THREE.Mesh(footGeo, skinMat);
+      foot.scale.set(0.95, 0.62, 1.35);
+      foot.position.set(0, -0.37, 0.035);
+      legGroup.add(foot);
+      const footOutline = new THREE.Mesh(footGeo, outlineMat);
+      footOutline.scale.set(1.05, 0.72, 1.44);
+      footOutline.position.set(0, -0.37, 0.035);
+      legGroup.add(footOutline);
+
+      bodyPivot.add(legGroup);
+      return legGroup;
+    };
+
+    const leftLeg = buildLeg(1);
+    const rightLeg = buildLeg(-1);
+
+    // Free Arm (+X, swings naturally)
+    const sleeveGeo = track(new THREE.CapsuleGeometry(0.072, 0.11, 8, 16));
+    const forearmGeo = track(new THREE.CapsuleGeometry(0.056, 0.13, 8, 16));
+    const handGeo = track(new THREE.SphereGeometry(0.07, 18, 14));
+
+    const leftArm = new THREE.Group();
+    leftArm.position.set(0.24, 0.50, 0);
+    const lSleeve = new THREE.Mesh(sleeveGeo, whiteCottonMat);
+    lSleeve.position.set(0.04, -0.06, 0);
+    lSleeve.rotation.z = 0.25;
+    leftArm.add(lSleeve);
+    const lForearm = new THREE.Mesh(forearmGeo, skinMat);
+    lForearm.position.set(0.08, -0.21, 0.02);
+    lForearm.rotation.z = 0.14;
+    leftArm.add(lForearm);
+    const lHand = new THREE.Mesh(handGeo, skinMat);
+    lHand.position.set(0.09, -0.31, 0.03);
+    leftArm.add(lHand);
+    torsoGroup.add(leftArm);
+
+    // Pillow-hugging Arm (-X)
+    const rightArm = new THREE.Group();
+    rightArm.position.set(-0.23, 0.50, 0.02);
+    const rSleeve = new THREE.Mesh(sleeveGeo, whiteCottonMat);
+    rSleeve.position.set(-0.05, -0.06, 0.03);
+    rSleeve.rotation.z = -0.32;
+    rSleeve.rotation.x = -0.25;
+    rightArm.add(rSleeve);
+    const rForearm = new THREE.Mesh(forearmGeo, skinMat);
+    rForearm.position.set(-0.10, -0.19, 0.11);
+    rForearm.rotation.z = -0.22;
+    rForearm.rotation.x = -0.55;
+    rightArm.add(rForearm);
+    const rHand = new THREE.Mesh(handGeo, skinMat);
+    rHand.scale.set(1.05, 0.9, 1.15);
+    rHand.position.set(-0.13, -0.24, 0.20);
+    rightArm.add(rHand);
+    torsoGroup.add(rightArm);
+
+    // Puffy Frilly 3D Pillow tucked under right arm
+    const pillowGroup = new THREE.Group();
+    pillowGroup.position.set(-0.33, 0.23, 0.11);
+    pillowGroup.rotation.set(0.08, 0.24, 0.11);
+
+    const pillowGeo = track(new THREE.BoxGeometry(0.19, 0.52, 0.34, 12, 16, 12));
+    const pPos = pillowGeo.attributes.position;
+    for (let i = 0; i < pPos.count; i++) {
+      const vx = pPos.getX(i);
+      const vy = pPos.getY(i);
+      const vz = pPos.getZ(i);
+      const ny = clamp(vy / 0.26, -1, 1);
+      const nz = clamp(vz / 0.17, -1, 1);
+      const puff = Math.cos(ny * Math.PI * 0.48) * Math.cos(nz * Math.PI * 0.48);
+      const pinch = 0.65 + 0.35 * puff;
+      pPos.setXYZ(
+        i,
+        vx * (0.72 + 0.68 * puff),
+        vy * (0.94 + 0.06 * puff),
+        vz * pinch + Math.sin(vy * 3.1) * 0.015
+      );
+    }
+    pillowGeo.computeVertexNormals();
+    const pillowMesh = new THREE.Mesh(pillowGeo, pillowMat);
+    pillowGroup.add(pillowMesh);
+
+    // Scalloped frilly border around the pillow rim
+    const rufflePts: THREE.Vector3[] = [];
+    const ruffleSteps = 56;
+    for (let i = 0; i < ruffleSteps; i++) {
+      const a = (i / ruffleSteps) * Math.PI * 2;
+      const wave = Math.sin(a * 14) * 0.018;
+      const ry = Math.sin(a) * (0.265 + wave);
+      const rz = Math.cos(a) * (0.165 + wave);
+      const rx = Math.sin(a * 14) * 0.01;
+      rufflePts.push(new THREE.Vector3(rx, ry, rz));
+    }
+    const ruffleCurve = new THREE.CatmullRomCurve3(rufflePts, true);
+    const ruffleGeo = track(new THREE.TubeGeometry(ruffleCurve, 72, 0.022, 8, true));
+    const ruffleMesh = new THREE.Mesh(ruffleGeo, ruffleMat);
+    pillowGroup.add(ruffleMesh);
+    const pillowOutline = new THREE.Mesh(pillowGeo, outlineMat);
+    pillowOutline.scale.set(1.12, 1.05, 1.07);
+    pillowGroup.add(pillowOutline);
+    torsoGroup.add(pillowGroup);
+
+    // Sculpted 3D Head Group
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 0.58, 0.02);
+    torsoGroup.add(headGroup);
+
+    // Potato-shaped sculpted cranium + iconic puffy cheeks
+    const headGeo = track(new THREE.SphereGeometry(0.41, 48, 36));
+    const hPos = headGeo.attributes.position;
+    for (let i = 0; i < hPos.count; i++) {
+      let vx = hPos.getX(i);
+      let vy = hPos.getY(i);
+      let vz = hPos.getZ(i);
+      const ny = vy / 0.41;
+      // Narrow upper skull slightly, puff lower cheeks outward & slightly forward
+      const cheekMask = Math.exp(-Math.pow((ny + 0.30) / 0.36, 2));
+      const topMask = Math.max(0, ny);
+      vx *= 1 - topMask * 0.08 + cheekMask * 0.18;
+      vy *= 0.96;
+      vz *= 0.94 + cheekMask * 0.14;
+      if (vz > 0 && ny < -0.05) {
+        vz += cheekMask * 0.045;
+      }
+      hPos.setXYZ(i, vx, vy, vz);
+    }
+    headGeo.computeVertexNormals();
+    const headMesh = new THREE.Mesh(headGeo, skinMat);
+    headMesh.position.y = 0.32;
+    headGroup.add(headMesh);
+    const headOutline = new THREE.Mesh(headGeo, outlineMat);
+    headOutline.position.y = 0.32;
+    headOutline.scale.set(1.032, 1.032, 1.032);
+    headGroup.add(headOutline);
+
+    // Velvet buzzcut hair cap (tilted smooth dome)
+    const hairGeo = track(
+      new THREE.SphereGeometry(0.422, 48, 28, 0, Math.PI * 2, 0, Math.PI * 0.57)
+    );
+    const hairPos = hairGeo.attributes.position;
+    for (let i = 0; i < hairPos.count; i++) {
+      const vx = hairPos.getX(i);
+      const vy = hairPos.getY(i);
+      const vz = hairPos.getZ(i);
+      const ny = vy / 0.422;
+      const topMask = Math.max(0, ny);
+      hairPos.setXYZ(i, vx * (1 - topMask * 0.08), vy * 0.97, vz * 0.95);
+    }
+    hairGeo.computeVertexNormals();
+    const hairMesh = new THREE.Mesh(hairGeo, hairMat);
+    hairMesh.position.set(0, 0.325, -0.015);
+    hairMesh.rotation.x = -0.34;
+    headGroup.add(hairMesh);
+
+    // Rounded chibi ears
+    const earGeo = track(new THREE.SphereGeometry(0.092, 24, 18));
+    for (const s of [-1, 1]) {
+      const ear = new THREE.Mesh(earGeo, skinMat);
+      ear.scale.set(0.62, 1.0, 0.72);
+      ear.position.set(s * 0.415, 0.28, -0.04);
+      headGroup.add(ear);
+    }
+
+    // Thick arched 3D eyebrows
+    const buildBrow = (xSign: number) => {
+      const pts = [
+        new THREE.Vector3(xSign * 0.06, 0.44, 0.365),
+        new THREE.Vector3(xSign * 0.14, 0.505, 0.368),
+        new THREE.Vector3(xSign * 0.22, 0.44, 0.335),
+      ];
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tubeGeo = track(new THREE.TubeGeometry(curve, 20, 0.032, 12, false));
+      const mesh = new THREE.Mesh(tubeGeo, hairMat);
+      headGroup.add(mesh);
+
+      const capGeo = track(new THREE.SphereGeometry(0.032, 12, 10));
+      const cap1 = new THREE.Mesh(capGeo, hairMat);
+      cap1.position.copy(pts[0]);
+      const cap2 = new THREE.Mesh(capGeo, hairMat);
+      cap2.position.copy(pts[2]);
+      headGroup.add(cap1, cap2);
+    };
+    buildBrow(-1);
+    buildBrow(1);
+
+    // Sleepy 3D Eyes + Spherical Animated Eyelid Caps
+    const eyeGeo = track(new THREE.SphereGeometry(0.054, 24, 18));
+    const dotGeo = track(new THREE.SphereGeometry(0.014, 12, 10));
+    const lidGeo = track(
+      new THREE.SphereGeometry(0.060, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.52)
+    );
+    const lashGeo = track(new THREE.TorusGeometry(0.059, 0.0075, 8, 24, Math.PI));
+
+    const eyelids: THREE.Group[] = [];
+    for (const s of [-1, 1]) {
+      const eyeSocket = new THREE.Group();
+      eyeSocket.position.set(s * 0.135, 0.33, 0.372);
+      eyeSocket.rotation.y = s * 0.22;
+
+      const iris = new THREE.Mesh(eyeGeo, darkFeatureMat);
+      iris.scale.set(1.12, 0.88, 0.65);
+      eyeSocket.add(iris);
+
+      const catchlight = new THREE.Mesh(dotGeo, catchlightMat);
+      catchlight.position.set(-0.02, 0.016, 0.032);
+      eyeSocket.add(catchlight);
+
+      const lidPivot = new THREE.Group();
+      const lid = new THREE.Mesh(lidGeo, skinMat);
+      lid.scale.set(1.12, 0.92, 0.72);
+      lidPivot.add(lid);
+
+      const lash = new THREE.Mesh(lashGeo, darkFeatureMat);
+      lash.scale.set(1.12, 0.72, 1);
+      lash.rotation.x = Math.PI / 2;
+      lidPivot.add(lash);
+
+      lidPivot.rotation.x = 0.24; // Sleepy half-closed default
+      eyeSocket.add(lidPivot);
+      eyelids.push(lidPivot);
+      headGroup.add(eyeSocket);
+    }
+
+    // Soft rosy cheek blushes
+    const blushTex = track(createBlushTexture());
+    const blushMat = track(
+      new THREE.MeshBasicMaterial({
+        map: blushTex,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      })
+    );
+    const blushGeo = track(new THREE.PlaneGeometry(0.15, 0.11));
+    for (const s of [-1, 1]) {
+      const blush = new THREE.Mesh(blushGeo, blushMat);
+      blush.position.set(s * 0.25, 0.20, 0.355);
+      blush.rotation.y = s * 0.45;
+      headGroup.add(blush);
+    }
+
+    // Tiny sleepy mouth
+    const mouthPts = [
+      new THREE.Vector3(-0.042, 0.145, 0.415),
+      new THREE.Vector3(0, 0.165, 0.422),
+      new THREE.Vector3(0.042, 0.145, 0.415),
+    ];
+    const mouthGeo = track(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mouthPts), 14, 0.011, 8, false)
+    );
+    const mouthMesh = new THREE.Mesh(mouthGeo, hairMat);
+    headGroup.add(mouthMesh);
+
+    // Floating Zzz sprites (visible when dozing)
+    const zSprites: Array<{ sprite: THREE.Sprite; phase: number }> = [];
+    const zLabels = ['z', 'Z', 'z'];
+    for (let i = 0; i < 3; i++) {
+      const zTex = track(createZzzTexture(zLabels[i]));
+      const zMat = track(
+        new THREE.SpriteMaterial({
+          map: zTex,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+        })
+      );
+      const sprite = new THREE.Sprite(zMat);
+      sprite.scale.set(0.19, 0.19, 1);
+      scene.add(sprite);
+      zSprites.push({ sprite, phase: i * 0.33 });
+    }
+
+    // Motion state & Spring Cursor Physics
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    const pos = {
+      x: clamp(vw - 170, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vw - CANVAS_PX - VIEWPORT_PAD)),
+      y: clamp(vh - 185, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vh - CANVAS_PX - VIEWPORT_PAD)),
+    };
+    const vel = { x: 0, y: 0 };
+    const pointer = {
+      x: pos.x + CANVAS_PX * 0.5 - 90,
+      y: pos.y + CANVAS_PX * 0.5,
+      lastMoveAt: performance.now() - 3000,
+    };
+    let idleTarget = { x: pos.x, y: pos.y };
+    let nextIdleSwitch = 0;
+
+    let yaw = -0.35; // Slight 3/4 friendly angle toward viewer
+    let gaitPhase = 0;
+    let breathPhase = 0;
+    let hopY = 0;
+    let hopVy = 0;
+    let squash = 1;
+    let startledUntil = 0;
+    let blinkTimer = 3.2;
+    let blinkProgress = 0;
+    let lidAngle = 0.24;
+    let headLookX = 0;
+    let headLookY = 0;
     let lastTime = performance.now();
     let rafId = 0;
 
-    setIsDozing(false);
-
-    const handleResize = () => {
-      pos.x = clamp(
-        pos.x,
-        VIEWPORT_PAD,
-        Math.max(VIEWPORT_PAD, window.innerWidth - SPRITE_W - VIEWPORT_PAD)
-      );
-      pos.y = clamp(
-        pos.y,
-        VIEWPORT_PAD,
-        Math.max(VIEWPORT_PAD, window.innerHeight - SPRITE_H - VIEWPORT_PAD)
-      );
+    const onPointerMove = (e: PointerEvent) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.lastMoveAt = performance.now();
     };
-    window.addEventListener('resize', handleResize);
+
+    const onPointerDown = (e: PointerEvent) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.lastMoveAt = performance.now();
+      if (hopY <= 0.02) {
+        hopVy = 2.6;
+        squash = 1.16;
+        startledUntil = performance.now() + 450;
+      }
+    };
+
+    const onResize = () => {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      pos.x = clamp(pos.x, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vw - CANVAS_PX - VIEWPORT_PAD));
+      pos.y = clamp(pos.y, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vh - CANVAS_PX - VIEWPORT_PAD));
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('resize', onResize);
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      let bobY = 0;
-      let tiltDeg = 0;
-      let leftFootLift = 0;
-      let rightFootLift = 0;
+      // Determine desired anchor around cursor (polite offset so Shin doesn't cover cursor)
+      const cx = pos.x + CANVAS_PX * 0.5;
+      const cy = pos.y + CANVAS_PX * 0.58;
 
-      if (mode === 'walk') {
-        const dx = target.x - pos.x;
-        const dy = target.y - pos.y;
-        const dist = Math.hypot(dx, dy);
+      const idleSeconds = (now - pointer.lastMoveAt) / 1000;
+      let goalX: number;
+      let goalY: number;
 
-        if (dist < 6) {
-          mode = 'doze';
-          dozeUntil = now + 2600 + Math.random() * 2200;
-          setIsDozing(true);
-        } else {
-          const step = Math.min(dist, WALK_SPEED * dt);
-          pos.x += (dx / dist) * step;
-          pos.y += (dy / dist) * step;
-
-          if (Math.abs(dx) > 4) {
-            facing = dx >= 0 ? 1 : -1;
-          }
-
-          walkPhase += dt * 7.5;
-          const stride = Math.sin(walkPhase);
-          bobY = -Math.abs(stride) * 2.5;
-          tiltDeg = stride * 2.6;
-          leftFootLift = Math.max(0, stride) * 3.2;
-          rightFootLift = Math.max(0, -stride) * 3.2;
+      if (idleSeconds > 10) {
+        if (now >= nextIdleSwitch) {
+          idleTarget = {
+            x: VIEWPORT_PAD + Math.random() * Math.max(40, vw - CANVAS_PX - VIEWPORT_PAD * 2),
+            y: VIEWPORT_PAD + Math.random() * Math.max(40, vh - CANVAS_PX - VIEWPORT_PAD * 2),
+          };
+          nextIdleSwitch = now + 4500 + Math.random() * 3500;
         }
+        goalX = idleTarget.x;
+        goalY = idleTarget.y;
       } else {
-        // Gentle breathing sway while dozing
-        walkPhase += dt * 2.2;
-        bobY = Math.sin(walkPhase) * 1.2;
-        tiltDeg = Math.sin(walkPhase * 0.7) * 1.6;
+        const dxToCursor = cx - pointer.x;
+        const dyToCursor = cy - pointer.y;
+        const dToCursor = Math.hypot(dxToCursor, dyToCursor) || 1;
+        const anchorCursorX = pointer.x + (dxToCursor / dToCursor) * CURSOR_OFFSET;
+        const anchorCursorY = pointer.y + (dyToCursor / dToCursor) * CURSOR_OFFSET;
+        goalX = clamp(
+          anchorCursorX - CANVAS_PX * 0.5,
+          VIEWPORT_PAD,
+          Math.max(VIEWPORT_PAD, vw - CANVAS_PX - VIEWPORT_PAD)
+        );
+        goalY = clamp(
+          anchorCursorY - CANVAS_PX * 0.58,
+          VIEWPORT_PAD,
+          Math.max(VIEWPORT_PAD, vh - CANVAS_PX - VIEWPORT_PAD)
+        );
+      }
 
-        if (now >= dozeUntil) {
-          target = pickWaypoint(pos.x, pos.y);
-          mode = 'walk';
-          setIsDozing(false);
+      const toGoalX = goalX - pos.x;
+      const toGoalY = goalY - pos.y;
+      const distGoal = Math.hypot(toGoalX, toGoalY);
+
+      const desiredSpeed =
+        distGoal < 8 ? 0 : Math.min(MAX_SPEED, distGoal * 2.6);
+      const desiredVx = distGoal > 0.001 ? (toGoalX / distGoal) * desiredSpeed : 0;
+      const desiredVy = distGoal > 0.001 ? (toGoalY / distGoal) * desiredSpeed : 0;
+
+      const accelSmooth = 1 - Math.exp(-8.5 * dt);
+      vel.x += (desiredVx - vel.x) * accelSmooth;
+      vel.y += (desiredVy - vel.y) * accelSmooth;
+
+      pos.x = clamp(
+        pos.x + vel.x * dt,
+        VIEWPORT_PAD,
+        Math.max(VIEWPORT_PAD, vw - CANVAS_PX - VIEWPORT_PAD)
+      );
+      pos.y = clamp(
+        pos.y + vel.y * dt,
+        VIEWPORT_PAD,
+        Math.max(VIEWPORT_PAD, vh - CANVAS_PX - VIEWPORT_PAD)
+      );
+
+      host.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`;
+
+      const speed = Math.hypot(vel.x, vel.y);
+      const speedRatio = clamp(speed / MAX_SPEED, 0, 1);
+      const isMoving = speed > 14;
+      const isDozing = !isMoving && idleSeconds > 2.4 && now > startledUntil;
+
+      // 3D Turning: face travel velocity while moving; turn 3/4 toward cursor when resting
+      const cursorDirX = pointer.x - (pos.x + CANVAS_PX * 0.5);
+      const targetYaw = isMoving
+        ? Math.atan2(vel.x, Math.max(20, vel.y * 0.55 + 95))
+        : clamp(cursorDirX / 240, -0.55, 0.55);
+      yaw = lerpAngle(yaw, targetYaw, 1 - Math.exp(-9 * dt));
+      rootGroup.rotation.y = yaw;
+
+      // Hop & squash-stretch physics
+      if (hopY > 0 || hopVy !== 0) {
+        hopVy -= 10.5 * dt;
+        hopY += hopVy * dt;
+        if (hopY <= 0) {
+          hopY = 0;
+          hopVy = 0;
+          squash = 0.84;
+        }
+      }
+      squash += (1 - squash) * (1 - Math.exp(-14 * dt));
+
+      // Gait & Breathing cycles
+      gaitPhase += dt * (2.5 + speedRatio * 10.5);
+      breathPhase += dt * (isDozing ? 1.8 : 3.2);
+
+      const stride = Math.sin(gaitPhase) * speedRatio;
+      const stepLift = Math.abs(Math.sin(gaitPhase)) * speedRatio;
+
+      rootGroup.position.y = hopY + stepLift * 0.055;
+      bodyPivot.scale.set(
+        2 - squash > 0.7 ? 1 / Math.sqrt(squash) : 1,
+        squash,
+        1 / Math.sqrt(squash)
+      );
+
+      // Shadow reacts cleanly to hop height
+      const shadowScale = clamp(1 - hopY * 0.45, 0.55, 1);
+      shadowMesh.scale.set(shadowScale, shadowScale, 1);
+      shadowMat.opacity = clamp(1 - hopY * 0.55, 0.35, 1);
+
+      // Limbs & Torso lean/bank
+      leftLeg.rotation.x = stride * 0.62;
+      rightLeg.rotation.x = -stride * 0.62;
+
+      leftArm.rotation.x = -stride * 0.55 + (hopY > 0.02 ? -0.6 : 0);
+      leftArm.rotation.z = 0.08 + speedRatio * 0.14;
+
+      // Subtle hug & secondary spring wobble on pillow + torso lean
+      torsoGroup.rotation.x = speedRatio * 0.16 + Math.sin(breathPhase) * 0.02;
+      torsoGroup.rotation.z =
+        clamp(-vel.x / 900, -0.14, 0.14) + Math.sin(gaitPhase) * 0.04 * speedRatio;
+      pillowGroup.rotation.z =
+        0.11 + Math.sin(gaitPhase - 0.6) * 0.07 * speedRatio + Math.sin(breathPhase) * 0.02;
+      pillowGroup.rotation.x = 0.08 - speedRatio * 0.08;
+
+      // 3D Head Look-At Cursor tracking + drowsy head nod when dozing
+      const relX = clamp((pointer.x - (pos.x + CANVAS_PX * 0.5)) / 260, -1, 1);
+      const relY = clamp((pointer.y - (pos.y + CANVAS_PX * 0.42)) / 260, -1, 1);
+      const wantLookY = clamp(relX * 0.55 - yaw * 0.5, -0.52, 0.52);
+      const wantLookX = isDozing
+        ? 0.14 + Math.sin(breathPhase * 0.8) * 0.05
+        : clamp(relY * 0.24, -0.22, 0.26);
+
+      const lookSmooth = 1 - Math.exp(-8 * dt);
+      headLookY += (wantLookY - headLookY) * lookSmooth;
+      headLookX += (wantLookX - headLookX) * lookSmooth;
+      headGroup.rotation.y = headLookY;
+      headGroup.rotation.x = headLookX;
+
+      // Blink & Sleepy Eyelids
+      blinkTimer -= dt;
+      if (blinkTimer <= 0 && blinkProgress === 0) {
+        blinkProgress = 1;
+        blinkTimer = 2.8 + Math.random() * 2.8;
+      }
+      let targetLid = isDozing ? 0.62 : 0.24;
+      if (now < startledUntil) targetLid = -0.18;
+      if (blinkProgress > 0) {
+        blinkProgress -= dt * 5.2;
+        if (blinkProgress < 0) blinkProgress = 0;
+        const blinkCurve = Math.sin(blinkProgress * Math.PI);
+        targetLid = Math.max(targetLid, 0.24 + blinkCurve * 1.15);
+      }
+      lidAngle += (targetLid - lidAngle) * (1 - Math.exp(-18 * dt));
+      for (const lid of eyelids) {
+        lid.rotation.x = lidAngle;
+      }
+
+      // Tiny sleepy mouth opens slightly on hop
+      const mouthOpen = now < startledUntil || hopY > 0.05 ? 1.55 : 1;
+      mouthMesh.scale.y += (mouthOpen - mouthMesh.scale.y) * (1 - Math.exp(-14 * dt));
+
+      // Floating Zzz sprites during doze
+      for (const z of zSprites) {
+        const mat = z.sprite.material as THREE.SpriteMaterial;
+        if (isDozing) {
+          z.phase = (z.phase + dt * 0.36) % 1;
+          const p = z.phase;
+          const fade = p < 0.2 ? p / 0.2 : Math.max(0, 1 - (p - 0.2) / 0.8);
+          mat.opacity = fade * 0.92;
+          z.sprite.position.set(
+            0.34 + p * 0.24 + Math.sin(p * 6) * 0.03,
+            1.42 + p * 0.45,
+            0.25
+          );
+          const s = 0.14 + p * 0.09;
+          z.sprite.scale.set(s, s, 1);
+        } else {
+          mat.opacity = Math.max(0, mat.opacity - dt * 4);
         }
       }
 
-      if (actorRef.current) {
-        actorRef.current.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${(
-          pos.y + bobY
-        ).toFixed(1)}px, 0)`;
-      }
-      if (bodyRef.current) {
-        bodyRef.current.style.transform = `scaleX(${facing}) rotate(${tiltDeg.toFixed(
-          2
-        )}deg)`;
-      }
-      if (leftFootRef.current) {
-        leftFootRef.current.setAttribute(
-          'transform',
-          `translate(0, ${(-leftFootLift).toFixed(2)})`
-        );
-      }
-      if (rightFootRef.current) {
-        rightFootRef.current.setAttribute(
-          'transform',
-          `translate(0, ${(-rightFootLift).toFixed(2)})`
-        );
-      }
-
+      renderer.render(scene, camera);
       rafId = requestAnimationFrame(tick);
     };
 
@@ -164,7 +861,16 @@ export const ShinCompanion: React.FC = () => {
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('resize', onResize);
+      for (const d of disposables) {
+        d.dispose();
+      }
+      renderer.dispose();
+      if (renderer.domElement.parentNode === host) {
+        host.removeChild(renderer.domElement);
+      }
     };
   }, [showCompanion]);
 
@@ -172,274 +878,10 @@ export const ShinCompanion: React.FC = () => {
 
   return (
     <div
+      ref={hostRef}
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-20 overflow-hidden select-none"
-    >
-      <style>{`
-        @keyframes shin-zzz {
-          0% { opacity: 0; transform: translate(0px, 6px) scale(0.75); }
-          25% { opacity: 0.9; }
-          100% { opacity: 0; transform: translate(8px, -18px) scale(1.1); }
-        }
-        .shin-z1 { animation: shin-zzz 2.4s ease-out infinite; }
-        .shin-z2 { animation: shin-zzz 2.4s ease-out 0.9s infinite; }
-      `}</style>
-
-      <div
-        ref={actorRef}
-        style={{
-          width: SPRITE_W,
-          height: SPRITE_H,
-          willChange: 'transform',
-        }}
-        className="relative"
-      >
-        {/* Sleepy Zzz bubbles when pausing */}
-        {isDozing && (
-          <div className="absolute -top-3 right-1 pointer-events-none flex items-center gap-0.5 font-mono font-semibold text-[var(--text-muted)]">
-            <span className="shin-z1 text-[11px] leading-none">z</span>
-            <span className="shin-z2 text-[14px] leading-none">Z</span>
-          </div>
-        )}
-
-        {/* Ground shadow */}
-        <div
-          className="absolute bottom-1 left-1/2 -translate-x-1/2 w-14 h-2.5 rounded-full bg-black/20 dark:bg-black/45 blur-[2px]"
-        />
-
-        <div
-          ref={bodyRef}
-          style={{
-            width: SPRITE_W,
-            height: SPRITE_H,
-            transformOrigin: '50% 85%',
-          }}
-        >
-          <svg
-            viewBox="0 0 110 128"
-            width={SPRITE_W}
-            height={SPRITE_H}
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Bare feet */}
-            <g ref={leftFootRef}>
-              <path
-                d="M 38 112 C 36 118, 34 122, 37 123 C 41 124, 45 119, 45 112 Z"
-                fill="#f8c9a8"
-                stroke="#1f1f23"
-                strokeWidth="2.1"
-                strokeLinejoin="round"
-              />
-            </g>
-            <g ref={rightFootRef}>
-              <path
-                d="M 65 112 C 66 118, 70 123, 73 122 C 76 121, 74 116, 72 112 Z"
-                fill="#f8c9a8"
-                stroke="#1f1f23"
-                strokeWidth="2.1"
-                strokeLinejoin="round"
-              />
-            </g>
-
-            {/* Pajama shorts */}
-            <path
-              d="M 32 94 L 78 94 L 80 114 L 58 114 L 56 105 L 54 114 L 31 114 Z"
-              fill="#f8fafc"
-              stroke="#1f1f23"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            {/* Yellow square on shorts */}
-            <rect
-              x="35"
-              y="99"
-              width="9"
-              height="12"
-              rx="1"
-              fill="#facc15"
-              stroke="#1f1f23"
-              strokeWidth="1.4"
-            />
-            {/* Red triangle on shorts */}
-            <polygon
-              points="59,112 71,100 76,112"
-              fill="#dc2626"
-              stroke="#1f1f23"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-            />
-
-            {/* Pajama shirt + left sleeve */}
-            <path
-              d="M 29 58 L 80 57 L 86 73 L 78 76 L 79 97 L 31 97 Z"
-              fill="#f8fafc"
-              stroke="#1f1f23"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            {/* Left hanging arm & fist (viewer's right) */}
-            <path
-              d="M 79 75 L 81 86 C 83 88, 83 92, 79 93 C 76 93, 75 90, 76 86 L 75 76"
-              fill="#f8c9a8"
-              stroke="#1f1f23"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-
-            {/* Shirt shapes: green circle, red triangle, yellow square */}
-            <circle
-              cx="41"
-              cy="73"
-              r="7.5"
-              fill="#22c55e"
-              stroke="#1f1f23"
-              strokeWidth="1.4"
-            />
-            <polygon
-              points="57,74 71,61 73,77"
-              fill="#dc2626"
-              stroke="#1f1f23"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-            />
-            <rect
-              x="51"
-              y="81"
-              width="12"
-              height="11"
-              rx="1.2"
-              fill="#facc15"
-              stroke="#1f1f23"
-              strokeWidth="1.4"
-            />
-
-            {/* Frilly Mint-Cream Pillow tucked under arm */}
-            <g>
-              {/* Scalloped pillow ruffle */}
-              <path
-                d="M 24 62 C 16 61, 12 69, 13 77 C 11 85, 13 94, 17 102 C 19 111, 27 120, 34 119 C 40 118, 43 110, 44 101 C 46 92, 44 82, 41 74 C 38 66, 31 62, 24 62 Z"
-                fill="#d8efe8"
-                stroke="#1f1f23"
-                strokeWidth="2.1"
-                strokeLinejoin="round"
-              />
-              {/* Soft inner pillow face */}
-              <path
-                d="M 24 66 C 19 67, 17 75, 18 85 C 19 96, 24 109, 31 114 C 36 113, 39 104, 39 94 C 39 83, 34 69, 24 66 Z"
-                fill="#eef7f4"
-                stroke="#1f1f23"
-                strokeWidth="1.4"
-              />
-              {/* Warm cream inner cushion */}
-              <ellipse
-                cx="31"
-                cy="95"
-                rx="5.5"
-                ry="13"
-                transform="rotate(-14 31 95)"
-                fill="#fef3c7"
-                stroke="#1f1f23"
-                strokeWidth="1.4"
-              />
-            </g>
-
-            {/* Right sleeve & hand hugging pillow */}
-            <path
-              d="M 28 59 C 22 61, 20 68, 22 76 L 30 76 L 32 64 Z"
-              fill="#f8fafc"
-              stroke="#1f1f23"
-              strokeWidth="2.1"
-              strokeLinejoin="round"
-            />
-            {/* Red accent on shoulder like reference */}
-            <path
-              d="M 23 64 L 29 61 L 28 70 Z"
-              fill="#dc2626"
-              stroke="#1f1f23"
-              strokeWidth="1.2"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M 24 76 L 23 84 C 21 86, 21 89, 24 89 C 26 89, 26 87, 27 89 C 28 90, 30 89, 30 87 C 31 89, 33 88, 33 86 C 34 84, 31 79, 29 76 Z"
-              fill="#f8c9a8"
-              stroke="#1f1f23"
-              strokeWidth="1.9"
-              strokeLinejoin="round"
-            />
-
-            {/* Shin's iconic potato-shaped head */}
-            <path
-              d="M 26 36 C 17 34, 14 43, 18 50 C 21 55, 25 56, 29 55 C 32 62, 42 66, 56 66 C 72 67, 89 65, 92 50 C 95 36, 86 29, 77 25 C 72 15, 58 10, 44 12 C 30 14, 24 24, 26 36 Z"
-              fill="#f8c9a8"
-              stroke="#1f1f23"
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            {/* Ear inner curve */}
-            <path
-              d="M 21 41 C 19 42, 20 47, 23 47"
-              stroke="#1f1f23"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-
-            {/* Black hair cap */}
-            <path
-              d="M 25 35 C 24 22, 33 13, 47 12 C 60 11, 71 15, 76 24 C 71 21, 61 18, 49 18 C 38 19, 30 25, 29 34 Z"
-              fill="#18181b"
-              stroke="#18181b"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-
-            {/* Thick arched eyebrows */}
-            <path
-              d="M 38 28 Q 44 21 52 26"
-              stroke="#18181b"
-              strokeWidth="4.4"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 60 25 Q 67 19 74 26"
-              stroke="#18181b"
-              strokeWidth="4.4"
-              strokeLinecap="round"
-            />
-
-            {/* Sleepy half-closed eyes */}
-            <line
-              x1="40"
-              y1="34"
-              x2="52"
-              y2="34"
-              stroke="#18181b"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-            <path d="M 43 34 A 3.5 3 0 0 0 50 34 Z" fill="#18181b" />
-
-            <line
-              x1="62"
-              y1="33"
-              x2="74"
-              y2="33"
-              stroke="#18181b"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-            <path d="M 65 33 A 3.5 3 0 0 0 72 33 Z" fill="#18181b" />
-
-            {/* Tiny downturned sleepy mouth */}
-            <path
-              d="M 60 57 Q 63 54 67 57"
-              stroke="#1f1f23"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-      </div>
-    </div>
+      style={{ width: CANVAS_PX, height: CANVAS_PX, willChange: 'transform' }}
+      className="fixed top-0 left-0 pointer-events-none z-20 select-none"
+    />
   );
 };
