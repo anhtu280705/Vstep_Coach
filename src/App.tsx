@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Sidebar } from './components/Layout/Sidebar';
 import { ShinCompanion } from './components/Layout/ShinCompanion';
 import { FocusTimerWatcher } from './components/Layout/FocusTimerWatcher';
+import { QuickWordLookup } from './components/Layout/QuickWordLookup';
 import { DashboardView } from './components/Dashboard/DashboardView';
 
 const VocabView = lazy(() =>
@@ -37,6 +38,7 @@ const AppContent: React.FC = () => {
       {state.settings.showDragon && <ShinCompanion />}
       <Sidebar />
       <FocusTimerWatcher />
+      <QuickWordLookup />
       {authModalOpen && (
         <Suspense fallback={null}>
           <AuthModal />
