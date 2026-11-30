@@ -234,10 +234,10 @@ export const SettingsView: React.FC = () => {
           <div>
             <div className="text-sm font-medium text-[var(--text-primary)] flex items-center gap-1.5">
               <Wind className="w-4 h-4 text-[var(--text-muted)]" />
-              Hiệu ứng Rồng đồng hành ở nền
+              Nhân vật Shin đồng hành ở nền
             </div>
             <div className="text-xs text-[var(--text-secondary)]">
-              Tùy chọn trang trí rồng bay nhẹ nhàng ở nền, tắt mặc định để tập trung.
+              Shin cầm gối buồn ngủ đi loanh quanh ở nền, tắt mặc định để tập trung.
             </div>
           </div>
           <button

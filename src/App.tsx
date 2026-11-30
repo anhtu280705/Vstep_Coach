@@ -2,7 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Sidebar } from './components/Layout/Sidebar';
-import { DragonBackdrop } from './components/Layout/DragonBackdrop';
+import { ShinCompanion } from './components/Layout/ShinCompanion';
 import { DashboardView } from './components/Dashboard/DashboardView';
 
 const VocabView = lazy(() =>
@@ -33,7 +33,7 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] flex flex-col lg:flex-row">
-      <DragonBackdrop />
+      <ShinCompanion />
       <Sidebar />
       {authModalOpen && (
         <Suspense fallback={null}>

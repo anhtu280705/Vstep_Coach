@@ -209,7 +209,7 @@ export const Sidebar: React.FC = () => {
         >
           <span className="flex items-center gap-2.5">
             <Wind className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
-            <span>Rồng đồng hành</span>
+            <span>Shin đồng hành</span>
           </span>
           <span
             className={`text-xs font-mono ${
