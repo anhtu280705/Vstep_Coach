@@ -1,21 +1,45 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import shinSprite from '../../assets/shin-sleepy.png';
+import shinBody from '../../assets/shin-body.png';
+import shinArm from '../../assets/shin-arm.png';
+import shinFootL from '../../assets/shin-foot-l.png';
+import shinFootR from '../../assets/shin-foot-r.png';
 
 const SPRITE_W = 84;
 const SPRITE_H = 104;
 const VIEWPORT_PAD = 18;
-const CURSOR_OFFSET = 76;
-const MAX_SPEED = 115; // Calm, unhurried sleepy shuffle (px/s)
+const CURSOR_OFFSET = 72;
+const WANDER_SPEED = 74; // Calm autonomous stroll across screen (px/s)
+const FOLLOW_SPEED = 112; // Unhurried shuffle toward cursor (px/s)
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
+function pickScreenWaypoint(curX: number, curY: number, vw: number, vh: number) {
+  const minX = VIEWPORT_PAD;
+  const maxX = Math.max(minX + 40, vw - SPRITE_W - VIEWPORT_PAD);
+  const minY = VIEWPORT_PAD;
+  const maxY = Math.max(minY + 40, vh - SPRITE_H - VIEWPORT_PAD);
+  const minDist = Math.min(240, Math.max(120, vw * 0.35));
+
+  for (let i = 0; i < 8; i++) {
+    const x = minX + Math.random() * (maxX - minX);
+    const y = minY + Math.random() * (maxY - minY);
+    if (Math.hypot(x - curX, y - curY) >= minDist) {
+      return { x, y };
+    }
+  }
+  return {
+    x: minX + Math.random() * (maxX - minX),
+    y: minY + Math.random() * (maxY - minY),
+  };
+}
+
 /**
- * Sleepy 2D Shin-chan companion holding his frilly pillow, gently shuffling
- * toward the user's cursor with smooth waddle, squash-and-stretch, click hops,
- * and drowsy Zzz pauses. Toggleable via `settings.showDragon`.
+ * Sleepy 2D Shin-chan companion with articulated arm & feet layers.
+ * Autonomously wanders across the full viewport and smoothly switches to
+ * following the cursor whenever the mouse moves, then resumes roaming.
  */
 export const ShinCompanion: React.FC = () => {
   const { state } = useApp();
@@ -24,6 +48,9 @@ export const ShinCompanion: React.FC = () => {
   const actorRef = useRef<HTMLDivElement | null>(null);
   const spriteWrapRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLDivElement | null>(null);
+  const armRef = useRef<HTMLImageElement | null>(null);
+  const footLRef = useRef<HTMLImageElement | null>(null);
+  const footRRef = useRef<HTMLImageElement | null>(null);
 
   const [isDozing, setIsDozing] = useState(false);
 
@@ -39,16 +66,17 @@ export const ShinCompanion: React.FC = () => {
     };
     const vel = { x: 0, y: 0 };
     const pointer = {
-      x: pos.x + SPRITE_W * 0.5 - 90,
+      x: pos.x + SPRITE_W * 0.5,
       y: pos.y + SPRITE_H * 0.6,
-      lastMoveAt: performance.now() - 3000,
+      lastMoveAt: 0,
     };
 
-    let idleTarget = { x: pos.x, y: pos.y };
-    let nextIdleSwitch = 0;
+    let mode: 'wander' | 'follow' | 'pause' = 'wander';
+    let wanderTarget = pickScreenWaypoint(pos.x, pos.y, vw, vh);
+    let pauseUntil = 0;
 
-    let facingTarget = 1;
-    let facingScaleX = 1;
+    let facingTarget = wanderTarget.x >= pos.x ? 1 : -1;
+    let facingScaleX = facingTarget;
     let waddlePhase = 0;
     let breathPhase = 0;
     let hopY = 0;
@@ -61,17 +89,21 @@ export const ShinCompanion: React.FC = () => {
     setIsDozing(false);
 
     const onPointerMove = (e: PointerEvent) => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      pointer.lastMoveAt = performance.now();
+      if (Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 10) {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.lastMoveAt = performance.now();
+        mode = 'follow';
+      }
     };
 
     const onPointerDown = (e: PointerEvent) => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.lastMoveAt = performance.now();
+      mode = 'follow';
       if (hopY <= 1) {
-        hopVy = 150;
+        hopVy = 155;
         squash = 1.1;
       }
     };
@@ -81,6 +113,10 @@ export const ShinCompanion: React.FC = () => {
       vh = window.innerHeight;
       pos.x = clamp(pos.x, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vw - SPRITE_W - VIEWPORT_PAD));
       pos.y = clamp(pos.y, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vh - SPRITE_H - VIEWPORT_PAD));
+      wanderTarget = {
+        x: clamp(wanderTarget.x, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vw - SPRITE_W - VIEWPORT_PAD)),
+        y: clamp(wanderTarget.y, VIEWPORT_PAD, Math.max(VIEWPORT_PAD, vh - SPRITE_H - VIEWPORT_PAD)),
+      };
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -91,24 +127,18 @@ export const ShinCompanion: React.FC = () => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      const cx = pos.x + SPRITE_W * 0.5;
-      const cy = pos.y + SPRITE_H * 0.6;
-      const idleSeconds = (now - pointer.lastMoveAt) / 1000;
+      if (mode === 'follow' && now - pointer.lastMoveAt > 2200) {
+        wanderTarget = pickScreenWaypoint(pos.x, pos.y, vw, vh);
+        mode = 'wander';
+      }
 
-      let goalX: number;
-      let goalY: number;
+      let goalX = pos.x;
+      let goalY = pos.y;
+      let maxAllowedSpeed = WANDER_SPEED;
 
-      if (idleSeconds > 12) {
-        if (now >= nextIdleSwitch) {
-          idleTarget = {
-            x: VIEWPORT_PAD + Math.random() * Math.max(40, vw - SPRITE_W - VIEWPORT_PAD * 2),
-            y: VIEWPORT_PAD + Math.random() * Math.max(40, vh - SPRITE_H - VIEWPORT_PAD * 2),
-          };
-          nextIdleSwitch = now + 6000 + Math.random() * 3500;
-        }
-        goalX = idleTarget.x;
-        goalY = idleTarget.y;
-      } else {
+      if (mode === 'follow') {
+        const cx = pos.x + SPRITE_W * 0.5;
+        const cy = pos.y + SPRITE_H * 0.6;
         const dxToCursor = cx - pointer.x;
         const dyToCursor = cy - pointer.y;
         const dToCursor = Math.hypot(dxToCursor, dyToCursor) || 1;
@@ -124,17 +154,35 @@ export const ShinCompanion: React.FC = () => {
           VIEWPORT_PAD,
           Math.max(VIEWPORT_PAD, vh - SPRITE_H - VIEWPORT_PAD)
         );
+        maxAllowedSpeed = FOLLOW_SPEED;
+      } else if (mode === 'wander') {
+        goalX = wanderTarget.x;
+        goalY = wanderTarget.y;
+        maxAllowedSpeed = WANDER_SPEED;
+        if (Math.hypot(goalX - pos.x, goalY - pos.y) < 10) {
+          mode = 'pause';
+          pauseUntil = now + 1400 + Math.random() * 1100;
+        }
+      } else {
+        // 'pause': brief sleepy rest before picking next full-screen spot
+        if (now >= pauseUntil) {
+          wanderTarget = pickScreenWaypoint(pos.x, pos.y, vw, vh);
+          mode = 'wander';
+        }
       }
 
       const toGoalX = goalX - pos.x;
       const toGoalY = goalY - pos.y;
       const distGoal = Math.hypot(toGoalX, toGoalY);
 
-      const desiredSpeed = distGoal < 8 ? 0 : Math.min(MAX_SPEED, distGoal * 1.35);
+      const desiredSpeed =
+        mode === 'pause' || distGoal < 6
+          ? 0
+          : Math.min(maxAllowedSpeed, distGoal * 1.45);
       const desiredVx = distGoal > 0.001 ? (toGoalX / distGoal) * desiredSpeed : 0;
       const desiredVy = distGoal > 0.001 ? (toGoalY / distGoal) * desiredSpeed : 0;
 
-      const accelSmooth = 1 - Math.exp(-4.8 * dt);
+      const accelSmooth = 1 - Math.exp(-5.0 * dt);
       vel.x += (desiredVx - vel.x) * accelSmooth;
       vel.y += (desiredVy - vel.y) * accelSmooth;
 
@@ -150,17 +198,16 @@ export const ShinCompanion: React.FC = () => {
       );
 
       const speed = Math.hypot(vel.x, vel.y);
-      const speedRatio = clamp(speed / MAX_SPEED, 0, 1);
-      const isMoving = speed > 10;
-      const nextDoze = !isMoving && idleSeconds > 2.5;
+      const speedRatio = clamp(speed / FOLLOW_SPEED, 0, 1);
+      const nextDoze = mode === 'pause' && speed < 8;
       if (nextDoze !== dozeState) {
         dozeState = nextDoze;
         setIsDozing(nextDoze);
       }
 
-      // Smooth facing direction toward horizontal velocity
-      if (vel.x > 14) facingTarget = 1;
-      else if (vel.x < -14) facingTarget = -1;
+      // Smooth facing flip
+      if (vel.x > 10) facingTarget = 1;
+      else if (vel.x < -10) facingTarget = -1;
       facingScaleX += (facingTarget - facingScaleX) * (1 - Math.exp(-10 * dt));
 
       // Gentle click hop + squash-and-stretch
@@ -176,12 +223,15 @@ export const ShinCompanion: React.FC = () => {
       squash += (1 - squash) * (1 - Math.exp(-11 * dt));
 
       // Continuous gait & breathing cycles
-      waddlePhase += dt * (2.2 + speedRatio * 5.2);
-      breathPhase += dt * (nextDoze ? 1.7 : 2.6);
+      waddlePhase += dt * (2.2 + speedRatio * 6.4);
+      breathPhase += dt * (nextDoze ? 1.8 : 2.6);
 
-      const stepLift = Math.abs(Math.sin(waddlePhase)) * 5 * speedRatio;
-      const waddleTilt = Math.sin(waddlePhase) * 6.5 * speedRatio;
-      const leanTilt = clamp(vel.x / 35, -4, 4);
+      const stride = Math.sin(waddlePhase) * speedRatio;
+      const liftL = Math.max(0, Math.sin(waddlePhase)) * 5.2 * speedRatio;
+      const liftR = Math.max(0, -Math.sin(waddlePhase)) * 5.2 * speedRatio;
+      const stepLift = Math.abs(Math.sin(waddlePhase)) * 3.8 * speedRatio;
+      const waddleTilt = Math.sin(waddlePhase) * 4.5 * speedRatio;
+      const leanTilt = clamp(vel.x / 40, -3.5, 3.5);
       const breathScaleY = 1 + Math.sin(breathPhase) * (nextDoze ? 0.025 : 0.014);
       const scaleY = squash * breathScaleY;
       const scaleX = (1 / Math.sqrt(squash)) * facingScaleX;
@@ -198,6 +248,22 @@ export const ShinCompanion: React.FC = () => {
         ).toFixed(1)}px) rotate(${(waddleTilt + leanTilt).toFixed(2)}deg) scale(${scaleX.toFixed(
           3
         )}, ${scaleY.toFixed(3)})`;
+      }
+
+      // Articulated foot steps + arm swing
+      if (footLRef.current) {
+        footLRef.current.style.transform = `translate(${(stride * 3.8).toFixed(
+          1
+        )}px, ${(-liftL).toFixed(1)}px) rotate(${(-stride * 22).toFixed(1)}deg)`;
+      }
+      if (footRRef.current) {
+        footRRef.current.style.transform = `translate(${(-stride * 3.8).toFixed(
+          1
+        )}px, ${(-liftR).toFixed(1)}px) rotate(${(stride * 22).toFixed(1)}deg)`;
+      }
+      if (armRef.current) {
+        const armRot = stride * 24 + Math.sin(breathPhase) * 3 - (hopY > 1 ? 26 : 0);
+        armRef.current.style.transform = `rotate(${armRot.toFixed(1)}deg)`;
       }
 
       if (shadowRef.current) {
@@ -253,17 +319,41 @@ export const ShinCompanion: React.FC = () => {
         className="absolute bottom-0.5 left-1/2 w-14 h-2.5 rounded-full bg-black/25 dark:bg-black/50 blur-[2px]"
       />
 
-      {/* Animated 2D sprite */}
+      {/* Layered 2D Puppet */}
       <div
         ref={spriteWrapRef}
         style={{ transformOrigin: '50% 92%', willChange: 'transform' }}
-        className="w-full h-full pt-1 pb-1.5"
+        className="relative w-full h-full pt-1 pb-1.5"
       >
         <img
-          src={shinSprite}
+          ref={footLRef}
+          src={shinFootL}
           alt=""
           draggable={false}
-          className="w-full h-full object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.28)]"
+          style={{ transformOrigin: '37.4% 94.2%', willChange: 'transform' }}
+          className="absolute inset-0 w-full h-full pt-1 pb-1.5 object-contain z-0"
+        />
+        <img
+          ref={footRRef}
+          src={shinFootR}
+          alt=""
+          draggable={false}
+          style={{ transformOrigin: '72.2% 92.9%', willChange: 'transform' }}
+          className="absolute inset-0 w-full h-full pt-1 pb-1.5 object-contain z-0"
+        />
+        <img
+          ref={armRef}
+          src={shinArm}
+          alt=""
+          draggable={false}
+          style={{ transformOrigin: '86.1% 60.4%', willChange: 'transform' }}
+          className="absolute inset-0 w-full h-full pt-1 pb-1.5 object-contain z-0"
+        />
+        <img
+          src={shinBody}
+          alt=""
+          draggable={false}
+          className="relative w-full h-full object-contain z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.28)]"
         />
       </div>
     </div>
