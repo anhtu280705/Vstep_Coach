@@ -1,5 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { Clock, Pause, Play, RotateCcw } from 'lucide-react';
+import React from 'react';
+import { BellRing, Clock, Pause, Play, RotateCcw } from 'lucide-react';
+import { playFinishChime, unlockAudio } from '../../utils/chime';
+import {
+  FOCUS_PRESETS,
+  formatFocusClock,
+  useFocusTimer,
+} from '../../utils/focusTimer';
 
 interface StudyFocusBarProps {
   dayNumber: number;
@@ -7,47 +13,53 @@ interface StudyFocusBarProps {
   totalMinutes: number;
 }
 
-const FOCUS_PRESETS = [
-  { label: '25p · Pomodoro', seconds: 25 * 60 },
-  { label: '50p · Chặng sâu', seconds: 50 * 60 },
-  { label: '120p · Ca 2 tiếng', seconds: 120 * 60 },
-];
+function requestNotificationPermissionOnce(): void {
+  try {
+    if (
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'default'
+    ) {
+      void Notification.requestPermission().catch(() => {});
+    }
+  } catch {
+    // Ignore unsupported Notification environments
+  }
+}
 
 export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
   dayNumber,
   doneMinutes,
   totalMinutes,
 }) => {
-  const [presetIdx, setPresetIdx] = useState(2);
-  const [secondsLeft, setSecondsLeft] = useState(FOCUS_PRESETS[2].seconds);
-  const [running, setRunning] = useState(false);
+  const { state, remainingMs, start, pause, reset, selectPreset } =
+    useFocusTimer();
 
-  useEffect(() => {
-    if (!running) return undefined;
-    const id = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [running]);
-
-  const hours = Math.floor(secondsLeft / 3600);
-  const mins = Math.floor((secondsLeft % 3600) / 60);
-  const secs = secondsLeft % 60;
-  const formatted =
-    hours > 0
-      ? `${hours}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-      : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  const secondsLeft = Math.ceil(remainingMs / 1000);
+  const formatted = formatFocusClock(secondsLeft);
+  const isFinished = state.finishedAt !== null && secondsLeft === 0;
 
   const timePct =
     totalMinutes > 0
       ? Math.min(100, Math.round((doneMinutes / totalMinutes) * 100))
       : 0;
+
+  const handlePrimaryClick = () => {
+    if (state.running) {
+      pause();
+      return;
+    }
+    requestNotificationPermissionOnce();
+    if (secondsLeft === 0) {
+      reset();
+    }
+    start();
+  };
+
+  const handleTestChime = () => {
+    unlockAudio();
+    playFinishChime();
+  };
 
   return (
     <div className="ui-card rounded-xl p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
@@ -78,24 +90,23 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
             <span>Đồng hồ tập trung</span>
-            {running && (
+            {state.running && (
               <span className="ui-chip hue-accent">
                 <span className="ui-live-dot" />
                 Đang tập trung
               </span>
+            )}
+            {!state.running && isFinished && (
+              <span className="ui-chip hue-green">Hoàn thành phiên!</span>
             )}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {FOCUS_PRESETS.map((p, idx) => (
               <button
                 key={p.label}
-                onClick={() => {
-                  setPresetIdx(idx);
-                  setSecondsLeft(p.seconds);
-                  setRunning(false);
-                }}
+                onClick={() => selectPreset(idx)}
                 className={`h-8 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors border ${
-                  presetIdx === idx
+                  state.presetIdx === idx
                     ? 'hue-accent hue-bg-soft hue-border hue-text'
                     : 'bg-transparent border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]'
                 }`}
@@ -106,12 +117,12 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-center">
+        <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
           <span
             className={`font-mono text-2xl font-semibold tabular-nums ${
               secondsLeft === 0
                 ? 'text-[var(--positive)]'
-                : running
+                : state.running
                 ? 'text-[var(--accent)]'
                 : 'text-[var(--text-primary)]'
             }`}
@@ -119,21 +130,41 @@ export const StudyFocusBar: React.FC<StudyFocusBarProps> = ({
             {formatted}
           </span>
           <button
-            onClick={() => setRunning((r) => !r)}
-            className="ui-btn-primary h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-medium cursor-pointer"
+            onClick={handlePrimaryClick}
+            className="ui-btn-primary h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            {running ? 'Tạm dừng' : 'Bắt đầu'}
+            {state.running ? (
+              <>
+                <Pause className="w-3.5 h-3.5" />
+                Tạm dừng
+              </>
+            ) : secondsLeft === 0 ? (
+              <>
+                <RotateCcw className="w-3.5 h-3.5" />
+                Chạy lại
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5" />
+                Bắt đầu
+              </>
+            )}
           </button>
           <button
-            onClick={() => {
-              setRunning(false);
-              setSecondsLeft(FOCUS_PRESETS[presetIdx].seconds);
-            }}
+            onClick={reset}
             title="Đặt lại đồng hồ"
+            aria-label="Đặt lại đồng hồ"
             className="ui-btn-secondary h-9 w-9 inline-flex items-center justify-center rounded-lg text-[var(--text-secondary)] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={handleTestChime}
+            title="Nghe thử chuông báo"
+            aria-label="Nghe thử chuông báo"
+            className="ui-btn-secondary h-9 w-9 inline-flex items-center justify-center rounded-lg text-[var(--text-secondary)] cursor-pointer"
+          >
+            <BellRing className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
