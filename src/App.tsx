@@ -2,11 +2,8 @@ import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Sidebar } from './components/Layout/Sidebar';
+import { ShinCompanion } from './components/Layout/ShinCompanion';
 import { DashboardView } from './components/Dashboard/DashboardView';
-
-const ShinCompanion = lazy(() =>
-  import('./components/Layout/ShinCompanion').then((m) => ({ default: m.ShinCompanion }))
-);
 
 const VocabView = lazy(() =>
   import('./components/Vocab/VocabView').then((m) => ({ default: m.VocabView }))
@@ -36,11 +33,7 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] flex flex-col lg:flex-row">
-      {state.settings.showDragon && (
-        <Suspense fallback={null}>
-          <ShinCompanion />
-        </Suspense>
-      )}
+      {state.settings.showDragon && <ShinCompanion />}
       <Sidebar />
       {authModalOpen && (
         <Suspense fallback={null}>

@@ -237,7 +237,7 @@ export const SettingsView: React.FC = () => {
               Nhân vật Shin đồng hành ở nền
             </div>
             <div className="text-xs text-[var(--text-secondary)]">
-              Nhân vật Shin 3D cầm gối buồn ngủ đi theo con trỏ chuột, tắt mặc định để tập trung.
+              Shin 2D cầm gối buồn ngủ chậm rãi đi theo con trỏ chuột, tắt mặc định để tập trung.
             </div>
           </div>
           <button
