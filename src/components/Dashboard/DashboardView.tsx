@@ -199,7 +199,7 @@ export const DashboardView: React.FC = () => {
                   ? todayDoneCount === 0
                     ? 'Bắt đầu học hôm nay'
                     : `Học tiếp việc ${nextTaskIndex + 1}`
-                  : 'Ôn nhanh 20 từ'}
+                  : 'Ôn nhanh 30 từ'}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>

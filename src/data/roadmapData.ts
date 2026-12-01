@@ -35,7 +35,7 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd1-t4',
-        title: 'Thực chiến sớm: Speaking Part 1 (A.R.E) + Ôn nhanh 20 từ',
+        title: 'Thực chiến sớm: Speaking Part 1 (A.R.E) + Ôn nhanh 30 từ',
         description: 'Luyện trả lời thành tiếng 2 chủ đề Part 1 (bấm giờ) + Speed Quiz chốt lại từ vừa học.',
         category: 'review',
         minutes: 35,
@@ -117,7 +117,7 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd3-t4',
-        title: 'Speed Review 20 từ đã học + Viết 3 câu phức có ", which..."',
+        title: 'Speed Review 30 từ đã học + Viết 3 câu phức có ", which..."',
         description: 'Củng cố tổng hợp từ 3 ngày đầu qua bài Speed Quiz tổng hợp.',
         category: 'review',
         minutes: 35,
@@ -240,8 +240,8 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd6-t4',
-        title: 'Speed Review 20 từ đã học + Speaking Part 2 thử nghiệm',
-        description: 'Chạy 1 lượt Speed Quiz 20 từ + tập nói nhanh 1 đề chọn điểm du lịch.',
+        title: 'Speed Review 30 từ đã học + Speaking Part 2 thử nghiệm',
+        description: 'Chạy 1 lượt Speed Quiz 30 từ + tập nói nhanh 1 đề chọn điểm du lịch.',
         category: 'review',
         minutes: 35,
         targetNav: { tab: 'vocab', mode: 'speed' },
@@ -324,8 +324,8 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd8-t4',
-        title: 'Speed Review 20 từ đã học cuối buổi',
-        description: 'Kiểm tra phản xạ nhanh 20 từ ngẫu nhiên trong 10–15 phút cuối ngày.',
+        title: 'Speed Review 30 từ đã học cuối buổi',
+        description: 'Kiểm tra phản xạ nhanh 30 từ ngẫu nhiên trong 10–15 phút cuối ngày.',
         category: 'review',
         minutes: 25,
         targetNav: { tab: 'vocab', mode: 'speed' },
@@ -406,7 +406,7 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd10-t4',
-        title: 'Speed Review 20 từ trước khi nghỉ',
+        title: 'Speed Review 30 từ trước khi nghỉ',
         description: 'Chốt nhanh phản xạ từ vựng kinh tế và xã hội.',
         category: 'review',
         minutes: 20,
@@ -488,7 +488,7 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd12-t4',
-        title: 'Speed Review 20 từ tổng hợp (ưu tiên Academic B2)',
+        title: 'Speed Review 30 từ tổng hợp (ưu tiên Academic B2)',
         description: 'Kiểm tra nhớ mặt chữ và cách gõ chuẩn các từ học thuật B2.',
         category: 'review',
         minutes: 25,
@@ -570,7 +570,7 @@ export const ROADMAP_DAYS: RoadmapDay[] = [
       },
       {
         id: 'd14-t4',
-        title: 'Speed Review nhẹ 20 từ & Nghỉ ngơi sớm',
+        title: 'Speed Review nhẹ 30 từ & Nghỉ ngơi sớm',
         description: 'Chạy nhanh 1 lượt cho tự tin rồi chuẩn bị giấy tờ, ngủ đủ giấc trước ngày thi!',
         category: 'review',
         minutes: 20,

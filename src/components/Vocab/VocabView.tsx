@@ -34,6 +34,10 @@ import { useApp } from '../../context/AppContext';
 import { VocabWord } from '../../types';
 import { speakText } from '../../utils/tts';
 import { highlightTerm } from '../../utils/highlight';
+import {
+  SPEED_REVIEW_COUNT,
+  pickBalancedRandomWords,
+} from '../../utils/speedReview';
 import { FlashcardSession } from './FlashcardSession';
 import { PostStudyQuiz } from './PostStudyQuiz';
 import { CustomWordModal } from './CustomWordModal';
@@ -43,15 +47,6 @@ type VocabViewMode =
   | { type: 'home' }
   | { type: 'flashcard'; title: string; words: VocabWord[] }
   | { type: 'quiz'; title: string; words: VocabWord[] };
-
-const TOPIC_HUES = [
-  'hue-blue',
-  'hue-green',
-  'hue-amber',
-  'hue-pink',
-  'hue-cyan',
-  'hue-orange',
-];
 
 const TOPIC_ICONS: Record<string, React.ReactNode> = {
   GraduationCap: <GraduationCap className="w-4 h-4" />,
@@ -106,25 +101,6 @@ export const VocabView: React.FC = () => {
     return unmastered.length > 0 ? unmastered : topicWords;
   };
 
-  const pickSpeedReviewWords = (): VocabWord[] => {
-    const studied = allWords.filter((w) => {
-      const p = state.vocabProgress[w.id];
-      return p && (p.status === 'learning' || p.status === 'mastered');
-    });
-    if (studied.length < 4) {
-      return allWords.slice(0, 20);
-    }
-    const prioritized = [...studied].sort((a, b) => {
-      const pa = state.vocabProgress[a.id];
-      const pb = state.vocabProgress[b.id];
-      const scoreA = (pa?.wrongCount ?? 0) * 3 + (pa?.status === 'learning' ? 2 : 0);
-      const scoreB = (pb?.wrongCount ?? 0) * 3 + (pb?.status === 'learning' ? 2 : 0);
-      if (scoreB !== scoreA) return scoreB - scoreA;
-      return Math.random() - 0.5;
-    });
-    return prioritized.slice(0, 20);
-  };
-
   useEffect(() => {
     if (deepLink && deepLink.tab === 'vocab') {
       if (deepLink.mode === 'srs') {
@@ -139,10 +115,10 @@ export const VocabView: React.FC = () => {
           words: wordsToReview,
         });
       } else if (deepLink.mode === 'speed') {
-        const speedWords = pickSpeedReviewWords();
+        const speedWords = pickBalancedRandomWords(allWords, SPEED_REVIEW_COUNT);
         setMode({
           type: 'quiz',
-          title: `Speed Review (${speedWords.length} từ đã học)`,
+          title: `Ôn nhanh ngẫu nhiên (${speedWords.length} từ)`,
           words: speedWords,
         });
       } else if (deepLink.mode === 'bookmarked') {
@@ -277,17 +253,20 @@ export const VocabView: React.FC = () => {
         <div className="flex flex-wrap gap-2 shrink-0">
           <button
             onClick={() => {
-              const speedWords = pickSpeedReviewWords();
+              const speedWords = pickBalancedRandomWords(
+                allWords,
+                SPEED_REVIEW_COUNT
+              );
               setMode({
                 type: 'quiz',
-                title: `Speed Review (${speedWords.length} từ)`,
+                title: `Ôn nhanh ngẫu nhiên (${speedWords.length} từ)`,
                 words: speedWords,
               });
             }}
             className="ui-btn-primary h-9 inline-flex items-center gap-2 px-4 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
           >
             <Zap className="w-4 h-4" />
-            Ôn nhanh 20 từ đã học
+            Ôn nhanh 30 từ ngẫu nhiên
           </button>
           {dueWordsToday.length > 0 && (
             <>
@@ -364,8 +343,7 @@ export const VocabView: React.FC = () => {
       {/* Topic Grid OR Word Table */}
       {filterTab === 'topics' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {allTopics.map((topic, index) => {
-            const hue = TOPIC_HUES[index % 6];
+          {allTopics.map((topic) => {
             const topicWords = allWords.filter((w) => w.topicId === topic.id);
             const mastered = topicWords.filter(
               (w) => state.vocabProgress[w.id]?.status === 'mastered'
@@ -378,44 +356,77 @@ export const VocabView: React.FC = () => {
               topicWords.length > 0
                 ? Math.round((mastered / topicWords.length) * 100)
                 : 0;
+            const isDone = topicWords.length > 0 && mastered === topicWords.length;
             const studyList = getUnmasteredOrAll(topicWords);
 
             return (
               <div
                 key={topic.id}
-                className={`${hue} ui-card rounded-xl p-5 flex flex-col justify-between space-y-4 hover:border-[var(--border-strong)] transition-colors`}
+                className={
+                  isDone
+                    ? 'bg-[var(--bg-page)] border border-[var(--border-hairline)] rounded-xl p-5 flex flex-col justify-between space-y-4 opacity-70 hover:opacity-100 hover:border-[var(--border-strong)] transition-all'
+                    : 'hue-accent ui-hero rounded-xl p-5 flex flex-col justify-between space-y-4 hover:border-[var(--accent)] transition-colors'
+                }
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="ui-tile">
+                      <div
+                        className={
+                          isDone
+                            ? 'w-9 h-9 rounded-[10px] inline-flex items-center justify-center shrink-0 bg-[var(--bg-raised)] text-[var(--text-muted)]'
+                            : 'ui-tile'
+                        }
+                      >
                         {TOPIC_ICONS[topic.iconName] ?? <Layers className="w-4 h-4" />}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-[var(--text-primary)] text-base truncate">
+                        <h3
+                          className={`font-semibold text-base truncate ${
+                            isDone
+                              ? 'text-[var(--text-secondary)]'
+                              : 'text-[var(--text-primary)]'
+                          }`}
+                        >
                           {topic.title}
                         </h3>
-                        <p className="text-xs font-medium hue-text">{topic.titleVi}</p>
+                        <p
+                          className={`text-xs font-medium ${
+                            isDone ? 'text-[var(--text-muted)]' : 'hue-text'
+                          }`}
+                        >
+                          {topic.titleVi}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {pct === 100 ? (
-                        <span className="ui-chip hue-green">
-                          <Check />
+                      {isDone ? (
+                        <span className="inline-flex items-center gap-1 h-6 px-2 rounded-md text-xs font-medium bg-[var(--positive-soft)] text-[var(--positive)]/80">
+                          <Check className="w-3.5 h-3.5" />
                           Đã thuộc hết
                         </span>
                       ) : learning > 0 ? (
                         <span className="ui-chip hue-amber font-mono tabular-nums">
                           Đang ôn {learning}
                         </span>
-                      ) : null}
+                      ) : (
+                        <span className="ui-chip hue-accent font-mono tabular-nums">
+                          {mastered === 0 ? 'Chưa học' : `Còn ${remaining}`}
+                        </span>
+                      )}
                       <span className="ui-chip font-mono tabular-nums">
                         {topicWords.length} từ
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <p
+                    className={`text-xs leading-relaxed ${
+                      isDone
+                        ? 'text-[var(--text-muted)]'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  >
                     {topic.description}
                   </p>
 
@@ -424,13 +435,23 @@ export const VocabView: React.FC = () => {
                       <span className="text-[var(--text-muted)] font-mono tabular-nums">
                         Đã thuộc {mastered}/{topicWords.length}
                       </span>
-                      <span className="font-mono font-semibold tabular-nums hue-text">
+                      <span
+                        className={`font-mono font-semibold tabular-nums ${
+                          isDone ? 'text-[var(--text-muted)]' : 'hue-text'
+                        }`}
+                      >
                         {pct}%
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
+                    <div
+                      className={`w-full rounded-full bg-[var(--bg-raised)] overflow-hidden ${
+                        isDone ? 'h-1' : 'h-1.5'
+                      }`}
+                    >
                       <div
-                        className="h-full w-full hue-fill transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+                        className={`h-full w-full transition-transform duration-300 ease-[var(--ease-out)] origin-left ${
+                          isDone ? 'bg-[var(--positive)]/45' : 'hue-fill'
+                        }`}
                         style={{ transform: `scaleX(${pct / 100})` }}
                       />
                     </div>
@@ -447,7 +468,9 @@ export const VocabView: React.FC = () => {
                         words: studyList,
                       })
                     }
-                    className="ui-btn-primary flex-1 h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
+                    className={`${
+                      isDone ? 'ui-btn-secondary' : 'ui-btn-primary'
+                    } flex-1 h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50`}
                   >
                     <Play className="w-3.5 h-3.5" />
                     {remaining > 0
