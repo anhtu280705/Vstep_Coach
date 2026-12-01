@@ -4,7 +4,6 @@ dist/
 dist-ssr/
 *.tsbuildinfo
 VSTEP-Coach-1File.html
-ATUS-Coach-1File.html
 
 # Local & Editor files
 *.local
