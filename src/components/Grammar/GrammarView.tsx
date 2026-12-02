@@ -81,7 +81,7 @@ export const GrammarView: React.FC = () => {
           Ngữ pháp trọng tâm VSTEP B1–B2
         </h1>
         <p className="text-sm text-[var(--text-secondary)] mt-1">
-          8 chuyên đề trọng tâm cho bài thi Đọc, Viết & Nói kèm bài tập có giải thích chi tiết
+          {GRAMMAR_TOPICS.length} chuyên đề trọng tâm cho bài thi Đọc, Viết &amp; Nói kèm mẫu câu Writing và bài tập giải thích chi tiết
         </p>
       </header>
 
@@ -188,9 +188,17 @@ export const GrammarView: React.FC = () => {
                 {topic.formulas.map((f) => (
                   <div key={f.label} className="ui-raised rounded-xl p-3.5 space-y-2">
                     <span className="ui-chip hue-green">{f.label}</span>
-                    <div className="font-mono text-xs sm:text-sm font-semibold text-[var(--text-primary)] bg-[var(--bg-card)] px-3 py-2 rounded-lg border border-[var(--border-hairline)] border-l-[3px] border-l-[var(--hue-green)]">
+                    <div className="font-mono text-xs sm:text-sm font-semibold text-[var(--text-primary)] bg-[var(--bg-card)] px-3 py-2 rounded-lg border border-[var(--border-hairline)] border-l-[3px] border-l-[var(--hue-green)] whitespace-pre-line">
                       {f.structure}
                     </div>
+                    {f.verbRule && (
+                      <div className="text-xs text-[var(--text-primary)] bg-[var(--accent-soft)] border border-[var(--accent)]/25 rounded-lg px-3 py-2 leading-relaxed">
+                        <span className="font-semibold text-[var(--accent)]">
+                          Cách chia động từ:{' '}
+                        </span>
+                        {f.verbRule}
+                      </div>
+                    )}
                     <div className="text-xs text-[var(--text-secondary)]">
                       Ví dụ: {f.example}
                     </div>

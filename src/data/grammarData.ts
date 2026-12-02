@@ -713,4 +713,203 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
       },
     ],
   },
+  {
+    id: 'writing-patterns',
+    title: 'Mẫu câu trọng tâm viết Writing',
+    subtitle: 'Quyết định, lời khuyên, giải thích, MĐ–KQ, điều kiện, tương phản, so sánh & câu chẻ',
+    level: 'B2',
+    summary:
+      'Bộ 8 nhóm mẫu câu xương sống giúp viết mạch lạc cả Writing Task 1 (Email/Letter) và Task 2 (Essay), kèm quy tắc chia động từ chi tiết để tránh mất điểm ngữ pháp.',
+    formulas: [
+      {
+        label: '1. Đưa quyết định & Quan điểm (Decision & Opinion)',
+        structure:
+          'S + decide / choose / plan + to V0\nS + make a decision + to V0\nI strongly believe / argue that + S + V',
+        verbRule:
+          'Sau "decide / choose / plan / make a decision" luôn dùng "to + V0" (nguyên thể). Sau "believe / think / argue that" là một mệnh đề đầy đủ (S + V chia theo thì hiện tại đơn hoặc thì phù hợp ngữ cảnh).',
+        example:
+          'Many young graduates decide to work in major cities, and I strongly believe that this trend brings both opportunities and pressure.',
+      },
+      {
+        label: '2. Lời khuyên & Đề xuất giải pháp (Advice & Suggestions)',
+        structure:
+          'S + should / ought to / had better + V0\nS + suggest / recommend + V-ing\nS + suggest / recommend that + S2 + (should) + V0\nIt is advisable / necessary for sb + to V0',
+        verbRule:
+          'Sau "should / ought to / had better" dùng V0. Sau "suggest / recommend" không có chủ ngữ mới → dùng V-ing; nếu có "that + S2" → động từ chia V0 nguyên thể (KHÔNG thêm -s/-es ngay cả khi S2 là he/she/the government).',
+        example:
+          'I recommend investing in public transit, and experts suggest that the government reduce ticket prices for students.',
+      },
+      {
+        label: '3. Giải thích nguyên nhân & Mục đích (Explanation & Purpose)',
+        structure:
+          'Because / Since / As + S + V\nBecause of / Due to / Owing to + N / V-ing\n... in order to / so as to + V0\n... so that / in order that + S + can/could/will + V0',
+        verbRule:
+          '"Because / Since / As / So that" đi với mệnh đề (S + V chia thì). Ngược lại, "Because of / Due to / Owing to" chỉ đi với Danh từ hoặc V-ing (KHÔNG có S + V). "In order to / So as to" luôn theo sau bởi V0.',
+        example:
+          'Traffic congestion worsens due to rapid urbanization, so cities expand metro lines in order to reduce private car use.',
+      },
+      {
+        label: '4. Nguyên nhân – Kết quả (Cause & Effect · MĐ–KQ)',
+        structure:
+          'S + V; therefore / consequently / as a result, S + V\nN / V-ing + lead(s) to / result(s) in + N / V-ing\nS + be + so + adj + that + S + V\nS + V + such + (a/an) + adj + N + that + S + V',
+        verbRule:
+          '"lead to / result in" (dẫn đến) + Danh từ hoặc V-ing; nếu chủ ngữ là V-ing (ví dụ: Working long hours...) → chia động từ số ít ("leads to / results in"). "result from" mang nghĩa ngược lại (bắt nguồn từ).',
+        example:
+          'Spending too much time on screens leads to sleep problems; consequently, students struggle to concentrate in class.',
+      },
+      {
+        label: '5. Câu điều kiện ứng dụng Writing (Conditionals)',
+        structure:
+          'Loại 1 (thực tế): If + S + V(s/es), S + will/can/should + V0\nLoại 2 (giả định): If + S + V2/ed (were), S + would/could + V0\nUnless + S + V(khẳng định)...\nWithout + N / V-ing, S + would + V0',
+        verbRule:
+          'Mệnh đề "If / Unless" KHÔNG dùng "will/would". Loại 1 chia Hiện tại đơn ở vế If; Loại 2 chia Quá khứ đơn (động từ "to be" dùng "were" cho mọi ngôi). Sau "Unless" dùng thể khẳng định (vì Unless = If...not).',
+        example:
+          'If schools teach financial skills early, young people will manage money better; without proper guidance, they would easily fall into debt.',
+      },
+      {
+        label: '6. Tương phản – Đối lập – Nhượng bộ (Contrast & Concession)',
+        structure:
+          'Although / Even though + S + V, S + V\nDespite / In spite of + N / V-ing, S + V\nWhile / Whereas + S1 + V1, S2 + V2\nS + V. However / On the other hand, S + V',
+        verbRule:
+          '"Although / Even though / While / Whereas" + S + V (chia thì) và KHÔNG thêm "but" ở vế sau. "Despite / In spite of" + Danh từ hoặc V-ing (hoặc "the fact that + S + V").',
+        example:
+          'Although remote work saves commuting time, some employees feel isolated, whereas office staff enjoy direct teamwork.',
+      },
+      {
+        label: '7. Cấu trúc So sánh trong bài luận (Comparisons)',
+        structure:
+          'S + V + more/less + adj/adv + than + N / S + aux\nS + V + as + adj/adv + as + N\nThe + so sánh hơn + S1 + V1, the + so sánh hơn + S2 + V2\nCompared to / In comparison with + N, S + V',
+        verbRule:
+          'Động từ thường đi với Trạng từ (work more efficiently), động từ to be / become / seem đi với Tính từ (becomes more convenient). So sánh kép "The more..., the more..." chia thì bình thường ở cả 2 mệnh đề.',
+        example:
+          'The more accessible online courses become, the more flexibly learners can study compared to traditional classrooms.',
+      },
+      {
+        label: '8. Câu chẻ nhấn mạnh & Chủ ngữ giả (Cleft & Emphasis)',
+        structure:
+          'It is / was + [cụm nhấn mạnh] + that / who + V\nWhat + S + V + is / was + N / to V0 / that S + V\nIt is + adj + (for sb) + to V0\nV-ing (chủ ngữ) + V(số ít)',
+        verbRule:
+          'Trong "It is [X] that + V", động từ V chia hòa hợp với [X] (số ít hay số nhiều). Với "What + S + V + is..." và "V-ing làm chủ ngữ", động từ chính luôn chia SỐ ÍT (is / helps / requires).',
+        example:
+          'It is practical communication skills that employers value most, and what students need is regular speaking practice.',
+      },
+    ],
+    signalWords: [
+      'Sau giới từ (due to, despite, without, lead to, result in, compared to) → Danh từ hoặc V-ing (KHÔNG dùng S + V).',
+      'Sau liên từ (because, although, while, whereas, if, unless, so that) → Mệnh đề đầy đủ (S + V chia thì).',
+      'Sau "suggest/recommend that + S" → dùng V0 nguyên thể; không có "that" → dùng V-ing.',
+      'Chủ ngữ là V-ing ("Learning English...") hoặc mệnh đề "What..." → động từ chính luôn chia số ít.',
+      'KHÔNG ghép đôi "Although... but..." hay "Because... so..." trong cùng 1 câu.',
+    ],
+    vstepUsage:
+      'Trong Writing Task 1 (Email/Letter), dùng nhóm Quyết định, Lời khuyên (should / suggest) và Giải thích (because / in order to). Trong Writing Task 2 (Essay), phối hợp Quan điểm, Nguyên nhân–Kết quả (leads to / therefore), Điều kiện giải pháp, Tương phản (Although / Despite), So sánh kép và 1 câu Chẻ nhấn mạnh để đạt tiêu chí B2 Grammar Range & Accuracy.',
+    commonMistakes: [
+      {
+        wrong: 'I suggest that the government invests more in public parks.',
+        right: 'I suggest that the government invest more in public parks.',
+        reason: 'Cấu trúc giả định thức sau "suggest/recommend that + S + (should) + V0": động từ giữ nguyên thể không chia -s.',
+      },
+      {
+        wrong: 'Due to the weather was terrible, the outdoor event was canceled.',
+        right: 'Due to the terrible weather, the outdoor event was canceled.',
+        reason: '"Due to / Because of / Despite" chỉ đi với Danh từ hoặc V-ing; nếu dùng mệnh đề S + V phải đổi sang "Because".',
+      },
+      {
+        wrong: 'Playing video games for hours lead to poor eyesight.',
+        right: 'Playing video games for hours leads to poor eyesight.',
+        reason: 'Cụm danh động từ (V-ing) làm chủ ngữ luôn đi với động từ chia ở ngôi thứ 3 số ít.',
+      },
+      {
+        wrong: 'Despite she studied hard, but she failed the mock test.',
+        right: 'Although she studied hard, she failed the mock test.',
+        reason: '"Despite" không đi với mệnh đề S + V, và tiếng Anh không dùng "Although... but..." trong cùng một câu.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'wp-q1',
+        question: 'Many young people decide ______ abroad for higher education to broaden their horizons.',
+        options: ['study', 'to study', 'studying', 'studied'],
+        answerIndex: 1,
+        explanation: 'Động từ chỉ quyết định "decide / choose / plan + to V0" → to study.',
+      },
+      {
+        id: 'wp-q2',
+        question: 'To reduce air pollution, I suggest ______ private vehicles in city centers during peak hours.',
+        options: ['ban', 'to ban', 'banning', 'banned'],
+        answerIndex: 2,
+        explanation: 'Sau "suggest" không có "that + chủ ngữ mới" → dùng danh động từ V-ing (banning).',
+      },
+      {
+        id: 'wp-q3',
+        question: 'Education experts recommend that every school ______ practical life skills into its curriculum.',
+        options: ['integrates', 'integrate', 'integrating', 'to integrate'],
+        answerIndex: 1,
+        explanation: 'Sau "recommend / suggest that + S" dùng giả định thức (should) + V0 nguyên thể → integrate (không thêm -s).',
+      },
+      {
+        id: 'wp-q4',
+        question: 'Flight delays increased sharply last week ______ severe weather conditions across the region.',
+        options: ['because', 'due to', 'although', 'since'],
+        answerIndex: 1,
+        explanation: '"severe weather conditions..." là cụm danh từ (không có động từ chia thì) → dùng giới từ chỉ nguyên nhân "due to".',
+      },
+      {
+        id: 'wp-q5',
+        question: 'The company introduced flexible hours ______ improve employee work-life balance.',
+        options: ['in order to', 'so that', 'for', 'in order that'],
+        answerIndex: 0,
+        explanation: 'Sau chỗ trống là động từ nguyên thể "improve" → dùng cụm chỉ mục đích "in order to + V0" ("so that / in order that" cần S + V).',
+      },
+      {
+        id: 'wp-q6',
+        question: 'Working excessively long hours often ______ chronic stress and lower productivity.',
+        options: ['lead to', 'leads to', 'result from', 'are leading'],
+        answerIndex: 1,
+        explanation: 'Chủ ngữ V-ing ("Working excessively long hours") chia động từ số ít; "dẫn đến" kết quả dùng "leads to".',
+      },
+      {
+        id: 'wp-q7',
+        question: 'Online learning offers ______ flexible schedules that working adults can easily pursue a degree.',
+        options: ['so', 'too', 'such', 'enough'],
+        answerIndex: 2,
+        explanation: 'Cấu trúc MĐ–KQ nhấn mạnh danh từ ("flexible schedules"): such + adj + N + that + S + V.',
+      },
+      {
+        id: 'wp-q8',
+        question: 'If local authorities ______ in green parks, residents will have cleaner air to breathe.',
+        options: ['invest', 'will invest', 'invested', 'would invest'],
+        answerIndex: 0,
+        explanation: 'Câu điều kiện loại 1 (vế chính có "will have"): mệnh đề If chia Hiện tại đơn (invest), không dùng "will".',
+      },
+      {
+        id: 'wp-q9',
+        question: 'Without ______ strict traffic laws, road accidents would continue to rise rapidly.',
+        options: ['enforce', 'to enforce', 'enforcing', 'enforced'],
+        answerIndex: 2,
+        explanation: 'Sau giới từ "Without" luôn dùng Danh từ hoặc V-ing → enforcing.',
+      },
+      {
+        id: 'wp-q10',
+        question: '______ the high cost of living in big cities, many graduates still choose to stay for better career prospects.',
+        options: ['Although', 'Despite', 'Whereas', 'Even though'],
+        answerIndex: 1,
+        explanation: '"the high cost of living in big cities" là cụm danh từ → dùng "Despite" ("Although / Whereas / Even though" cần S + V).',
+      },
+      {
+        id: 'wp-q11',
+        question: 'The ______ public transport becomes, the more willingly commuters will leave their cars at home.',
+        options: ['convenient', 'more convenient', 'most convenient', 'conveniently'],
+        answerIndex: 1,
+        explanation: 'So sánh kép: The + so sánh hơn + S + V, the + so sánh hơn + S + V; sau "become" dùng tính từ → more convenient.',
+      },
+      {
+        id: 'wp-q12',
+        question: 'What urban commuters really need ______ a fast, affordable metro network connecting suburbs to downtown.',
+        options: ['are', 'is', 'were', 'being'],
+        answerIndex: 1,
+        explanation: 'Mệnh đề danh ngữ nhấn mạnh "What + S + V" làm chủ ngữ luôn đi với động từ chính chia số ít ở hiện tại → is.',
+      },
+    ],
+  },
 ];

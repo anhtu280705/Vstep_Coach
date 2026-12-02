@@ -43,6 +43,7 @@ export interface VocabCardProgress {
 export interface GrammarFormula {
   label: string;
   structure: string;
+  verbRule?: string;
   example: string;
 }
 
