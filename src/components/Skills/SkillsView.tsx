@@ -23,6 +23,7 @@ import { ListeningPractice } from './ListeningPractice';
 import { ReadingPractice } from './ReadingPractice';
 import { SpeakingPractice } from './SpeakingPractice';
 import { Task2TemplateGuide } from './Task2TemplateGuide';
+import { SpeakingTemplateGuide } from './SpeakingTemplateGuide';
 
 const SKILL_HUE: Record<SkillType, string> = {
   listening: 'hue-cyan',
@@ -298,6 +299,8 @@ export const SkillsView: React.FC = () => {
               </div>
             ) : isTask2Guide ? (
               <Task2TemplateGuide />
+            ) : activeGuide.skill === 'speaking' ? (
+              <SpeakingTemplateGuide guideId={activeGuide.id} />
             ) : (
               <>
                 {/* Step-by-step Strategy */}
