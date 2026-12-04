@@ -17,6 +17,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { TabId } from '../../types';
+import { FocusMusicControl } from './FocusMusicControl';
 
 const NAV_ITEMS: { id: TabId; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
@@ -221,6 +222,8 @@ export const Sidebar: React.FC = () => {
             {state.settings.showDragon ? 'Bật' : 'Tắt'}
           </span>
         </button>
+
+        <FocusMusicControl />
 
         <button
           onClick={toggleTheme}
