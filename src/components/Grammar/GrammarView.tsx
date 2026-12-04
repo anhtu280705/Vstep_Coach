@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { GRAMMAR_TOPICS } from '../../data/grammarData';
 import { useApp } from '../../context/AppContext';
+import { SpeakingVocabPractice } from './SpeakingVocabPractice';
 
 export const GrammarView: React.FC = () => {
   const {
@@ -81,7 +82,7 @@ export const GrammarView: React.FC = () => {
           Ngữ pháp trọng tâm VSTEP B1–B2
         </h1>
         <p className="text-sm text-[var(--text-secondary)] mt-1">
-          {GRAMMAR_TOPICS.length} chuyên đề trọng tâm cho bài thi Đọc, Viết &amp; Nói kèm mẫu câu Writing và bài tập giải thích chi tiết
+          {GRAMMAR_TOPICS.length} chuyên đề trọng tâm cho bài thi Đọc, Viết &amp; Nói kèm mẫu câu Writing, luyện đặt câu Speaking và bài tập giải thích chi tiết
         </p>
       </header>
 
@@ -178,6 +179,12 @@ export const GrammarView: React.FC = () => {
                 {progress?.completed ? 'Đã hoàn thành' : 'Đánh dấu đã học'}
               </button>
             </div>
+
+            {topic.id === 'speaking-18-words' && (
+              <div className="pb-5 border-b border-[var(--border-hairline)]">
+                <SpeakingVocabPractice />
+              </div>
+            )}
 
             {/* Formulas */}
             <div className="space-y-2.5">

@@ -182,6 +182,7 @@ const P1_ADJS = [
 ];
 
 const Part1Guide: React.FC = () => {
+  const { navigateTo } = useApp();
   const [vocabTab, setVocabTab] = useState<'verbs' | 'adjs'>('verbs');
   const [exampleId, setExampleId] = useState<'music' | 'weekend' | 'reading'>('music');
 
@@ -275,7 +276,16 @@ const Part1Guide: React.FC = () => {
             <Sparkles className="w-4 h-4 text-[var(--accent)]" />
             2. Bảng &ldquo;Vũ khí&rdquo; từ vựng vạn năng (lắp trực tiếp)
           </h3>
-          <div className="inline-flex bg-[var(--bg-raised)] border border-[var(--border-hairline)] p-0.5 rounded-lg gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigateTo({ tab: 'grammar', itemId: 'speaking-18-words' })}
+              className="h-8 px-2.5 rounded-lg text-xs font-medium border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)] hover:border-[var(--accent)] inline-flex items-center gap-1 cursor-pointer transition-colors"
+            >
+              <span>Luyện đặt câu theo chủ đề</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <div className="inline-flex bg-[var(--bg-raised)] border border-[var(--border-hairline)] p-0.5 rounded-lg gap-1">
             <button
               type="button"
               onClick={() => setVocabTab('verbs')}
@@ -298,6 +308,7 @@ const Part1Guide: React.FC = () => {
             >
               10 Tính từ (lắp B4 &amp; Part 2)
             </button>
+          </div>
           </div>
         </div>
 

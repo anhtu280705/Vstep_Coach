@@ -912,4 +912,148 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
       },
     ],
   },
+  {
+    id: 'speaking-18-words',
+    title: 'Luyện đặt câu Speaking (18 Từ vạn năng)',
+    subtitle: 'Chọn chủ đề → Xem đúng từ liên quan → Tự viết câu chuẩn ngữ pháp cho Part 1–3',
+    level: 'B1',
+    summary:
+      'Vận dụng 8 động từ và 10 tính từ vạn năng theo từng chủ đề Speaking VSTEP. Chọn chủ đề để chỉ xem các từ liên quan, tự viết câu trả lời đúng ngữ pháp rồi nghe & đọc to cho trôi chảy.',
+    formulas: [
+      {
+        label: '1. Khung Lý do B2 với 8 Động từ (help / allow / can)',
+        structure:
+          'It helps me + V0 (and V0)\nIt allows me + to V0\nBy + V-ing, I can + V0',
+        verbRule:
+          'Sau "helps me" dùng động từ nguyên thể KHÔNG "to" và KHÔNG thêm "-ing" (helps me relax and reduce stress). Sau "allows me" dùng "to V0" (allows me to explore...). Sau giới từ "By" luôn dùng V-ing.',
+        example:
+          'Listening to music helps me relax and reduce stress after a long day.',
+      },
+      {
+        label: '2. Quy tắc đặc biệt của enjoy · prepare · reduce',
+        structure:
+          'enjoy + V-ing / N (KHÔNG dùng enjoy to V)\nprepare FOR + N / V-ing\nreduce / improve / develop / explore / save + N',
+        verbRule:
+          '"enjoy" bắt buộc đi với V-ing hoặc Danh từ (enjoy exploring / enjoy music). "prepare" phải có giới từ "for" trước mục tiêu (prepare for my future career). Các động từ còn lại đi thẳng với Danh từ.',
+        example:
+          'I really enjoy reading books because it helps me prepare for my future career.',
+      },
+      {
+        label: '3. Khung Cảm xúc B4 với Tính từ (make / feel)',
+        structure:
+          'It makes me feel + (really) + Adj\nI feel + Adj + when + S + V',
+        verbRule:
+          'Sau "makes me" dùng "feel" nguyên thể (KHÔNG dùng "feeling"). Sau "feel" dùng Tính từ (peaceful, comfortable, energetic) — tuyệt đối KHÔNG thêm đuôi trạng từ "-ly".',
+        example:
+          'Walking in the park makes me feel really peaceful and energetic.',
+      },
+      {
+        label: '4. Khung Đánh giá & Lợi ích cho Part 1–2',
+        structure:
+          'It is + Adj + (for me/students) + to V0\nV-ing + is + (very) + Adj (+ for + N)',
+        verbRule:
+          'Với chủ ngữ giả "It is + Adj + (for sb)", phía sau luôn dùng "to V0". Khi đưa V-ing lên làm chủ ngữ ("Taking the bus...", "Reading books..."), động từ chính luôn chia số ít "is".',
+        example:
+          'It is very convenient to take the bus, and reading every day is valuable for learners.',
+      },
+      {
+        label: '5. Cụm Giới từ chuẩn với Tính từ',
+        structure:
+          'be beneficial / useful / essential + FOR + N / V-ing\nbe valuable + TO / FOR + sb',
+        verbRule:
+          'Khi nói "có lợi / hữu ích / thiết yếu cho ai hoặc việc gì", dùng giới từ "for" (KHÔNG dùng "with"). Sau "for" có thể là Danh từ hoặc V-ing.',
+        example:
+          'Regular exercise is essential for staying healthy and beneficial for our mental health.',
+      },
+    ],
+    signalWords: [
+      'Sau "helps me" dùng V0 nguyên thể (KHÔNG dùng V-ing: helps me relax, không nói helps me relaxing).',
+      'Sau "enjoy" dùng V-ing hoặc Danh từ (KHÔNG dùng "enjoy to V").',
+      'Dùng "prepare FOR + N/V-ing" (chuẩn bị cho cái gì), tránh quên giới từ "for".',
+      'Sau "makes me feel" dùng Tính từ (peaceful, comfortable), KHÔNG thêm đuôi "-ly".',
+      'Với "It is + Adj + to V0" và "be beneficial/useful/essential + FOR + N/V-ing", nhớ chia động từ số ít "is" nếu chủ ngữ là V-ing.',
+    ],
+    vstepUsage:
+      'Trong phòng thi Speaking Part 1–3, bạn không cần nhớ hàng trăm từ khó. Chỉ cần chọn 1–2 động từ liên quan nhất đến chủ đề lắp vào khung "It helps me [V1] and [V2]", cộng thêm 1 tính từ ở câu kết "It makes me feel [Adj]" hoặc "It is very [Adj] to [V0]" là bạn đã có câu trả lời trôi chảy, tự nhiên và đúng ngữ pháp B1–B2.',
+    commonMistakes: [
+      {
+        wrong: 'Listening to music helps me relaxing after school.',
+        right: 'Listening to music helps me relax after school.',
+        reason: 'Sau "helps + tân ngữ" dùng V0 nguyên thể (hoặc "to V0"), không dùng V-ing.',
+      },
+      {
+        wrong: 'On weekends, I enjoy to explore new coffee shops with friends.',
+        right: 'On weekends, I enjoy exploring new coffee shops with friends.',
+        reason: 'Động từ "enjoy" luôn đi với danh động từ (V-ing), không đi với "to V".',
+      },
+      {
+        wrong: 'Learning English helps me prepare my future career.',
+        right: 'Learning English helps me prepare for my future career.',
+        reason: '"prepare for + N" mang nghĩa chuẩn bị cho điều gì (nhớ giữ giới từ "for").',
+      },
+      {
+        wrong: 'Traveling by train makes me feel peacefully and comfortably.',
+        right: 'Traveling by train makes me feel peaceful and comfortable.',
+        reason: 'Sau động từ nối "feel" phải dùng Tính từ, không dùng trạng từ đuôi "-ly".',
+      },
+    ],
+    quiz: [
+      {
+        id: 'sp18-q1',
+        question: 'Listening to soft music in the evening helps me ______ after a busy day.',
+        options: ['relax', 'relaxing', 'to relaxing', 'relaxed'],
+        answerIndex: 0,
+        explanation: 'Cấu trúc "help + sb + V0" (hoặc to V0) → dùng động từ nguyên thể "relax".',
+      },
+      {
+        id: 'sp18-q2',
+        question: 'When I have free time, I really enjoy ______ new cultures through travel documentaries.',
+        options: ['to explore', 'exploring', 'explore', 'explored'],
+        answerIndex: 1,
+        explanation: 'Sau động từ "enjoy" bắt buộc dùng V-ing (exploring), không dùng "to V".',
+      },
+      {
+        id: 'sp18-q3',
+        question: 'Taking part in communication clubs helps university students prepare ______ their future career.',
+        options: ['to', 'with', 'for', 'at'],
+        answerIndex: 2,
+        explanation: 'Cụm cố định "prepare for + N" (chuẩn bị cho công việc tương lai).',
+      },
+      {
+        id: 'sp18-q4',
+        question: 'Spending Sunday morning in a quiet park makes me feel really ______.',
+        options: ['peacefully', 'peace', 'peaceful', 'peacing'],
+        answerIndex: 2,
+        explanation: 'Sau "makes me feel" cần một Tính từ mô tả cảm xúc → "peaceful".',
+      },
+      {
+        id: 'sp18-q5',
+        question: 'Doing morning exercise is very beneficial ______ both physical and mental health.',
+        options: ['with', 'for', 'about', 'at'],
+        answerIndex: 1,
+        explanation: 'Tính từ "beneficial" đi với giới từ "for" (hoặc "to"), không dùng "with".',
+      },
+      {
+        id: 'sp18-q6',
+        question: 'In big cities, it is very convenient ______ the bus to school every morning.',
+        options: ['taking', 'take', 'to take', 'took'],
+        answerIndex: 2,
+        explanation: 'Cấu trúc chủ ngữ giả "It is + Adj + to V0" → "to take".',
+      },
+      {
+        id: 'sp18-q7',
+        question: 'Reading English articles every day ______ essential for expanding your vocabulary.',
+        options: ['are', 'is', 'be', 'were'],
+        answerIndex: 1,
+        explanation: 'Cụm danh động từ "Reading English articles..." làm chủ ngữ luôn chia động từ số ít → "is".',
+      },
+      {
+        id: 'sp18-q8',
+        question: 'By ______ online courses at home, learners can save both time and money.',
+        options: ['take', 'to take', 'taking', 'took'],
+        answerIndex: 2,
+        explanation: 'Sau giới từ "By" (chỉ cách thức) luôn dùng động từ đuôi -ing → "taking".',
+      },
+    ],
+  },
 ];
