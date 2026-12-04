@@ -681,145 +681,195 @@ const Part2Guide: React.FC = () => {
 };
 
 interface P3TopicExample {
-  id: 'traveling' | 'online-learning' | 'exercise';
+  id: 'reading' | 'traveling' | 'exercise';
   label: string;
-  topicSentence: string;
-  centerNode: string;
-  branches: [string, string, string, string]; // [top, left, bottom, right]
-  points: [string, string, string];
+  topicTitle: string;
+  centerVi: string;
+  centerEn: string;
+  branches: [string, string, string, string];
+  body: {
+    p1: string;
+    p1Reason: string;
+    p2: string;
+    p2Example: string;
+    p3: string;
+    p3Adj: string;
+    p4: string;
+    p4NotOnly: string;
+    p4ButAlso: string;
+  };
+  conclusion: {
+    subject: string;
+    action: string;
+  };
   followUps: { q: string; a: string }[];
 }
 
 const P3_TOPICS: P3TopicExample[] = [
   {
-    id: 'traveling',
-    label: 'Traveling (Mẫu chuẩn)',
-    topicSentence:
-      'traveling is an essential experience that everyone should have more often',
-    centerNode: 'Traveling',
+    id: 'reading',
+    label: 'Reading books (Mẫu chuẩn)',
+    topicTitle: 'reading books brings many benefits to our life',
+    centerVi: 'Đọc sách',
+    centerEn: 'Reading books',
     branches: [
-      'Broadens our mind',
-      'Widens our network',
-      'Sharpens our skills',
-      'Your own ideas',
+      'Gain knowledge',
+      'Improve memory',
+      'Reduce stress',
+      'Your own ideas (Giảm stress / Relax)',
     ],
-    points: [
-      'traveling broadens our mind',
-      'traveling widens our network',
-      'sharpens our skills',
-    ],
+    body: {
+      p1: 'reading books helps us gain knowledge',
+      p1Reason: 'learn new things about the world',
+      p2: 'improves our memory',
+      p2Example: 'remember information and new words much better',
+      p3: 'it reduces stress after a busy day',
+      p3Adj: 'useful',
+      p4: 'reading is a great way to build good daily habits',
+      p4NotOnly: 'helps us relax at home',
+      p4ButAlso: 'brings many health benefits',
+    },
+    conclusion: {
+      subject: 'reading books',
+      action: 'spend at least 15 minutes reading every day',
+    },
     followUps: [
       {
-        q: 'Do you like going away with your family? Why/ why not?',
-        a: 'I like going away with my family very much because I can spend more time with my family and we can have more happy memories together.',
+        q: 'Do you like reading books? Why?',
+        a: 'Well, to be honest, I really enjoy reading books because it helps me relax and learn many useful things.',
       },
       {
-        q: 'What sort of holiday do people from your country prefer?',
-        a: 'People from my country prefer eco-holidays such as camping, hiking, or going to the beach because they can live near nature and stay away from their busy life.',
+        q: 'What kind of books are popular in your country?',
+        a: 'In my country, people usually prefer novels, self-help books, and comic books because it is interesting, cheap, and easy to read.',
       },
       {
-        q: 'Why do you think young people choose different holiday destinations from other people?',
-        a: 'I think the reason why young people choose different holiday destinations from other people is their interest. Young people prefer to explore new places, so they often go to the mountains and beaches to enjoy their holidays.',
+        q: 'Do you think teenagers should read more?',
+        a: 'I think the main reason is reading improves their knowledge and focus. Besides, it helps us reduce screen time and develop imagination.',
       },
     ],
   },
   {
-    id: 'online-learning',
-    label: 'Online learning',
-    topicSentence: 'online learning brings many benefits to students',
-    centerNode: 'Online learning',
+    id: 'traveling',
+    label: 'Traveling',
+    topicTitle: 'traveling is an essential experience for everyone',
+    centerVi: 'Du lịch',
+    centerEn: 'Traveling',
     branches: [
-      'Saves commuting time',
-      'Flexible schedule',
-      'Improves self-study skills',
-      'Your own ideas',
+      'Broadens our mind',
+      'Widens our network',
+      'Sharpens our skills',
+      'Your own ideas (Relax / Memories)',
     ],
-    points: [
-      'online learning saves commuting time',
-      'online learning offers a flexible schedule',
-      'improves self-study skills',
-    ],
+    body: {
+      p1: 'traveling broadens our mind',
+      p1Reason: 'explore new cultures and local food',
+      p2: 'widens our social network',
+      p2Example: 'make new friends from different places',
+      p3: 'it sharpens our communication skills',
+      p3Adj: 'important',
+      p4: 'traveling helps us recharge our energy',
+      p4NotOnly: 'helps us relax away from work',
+      p4ButAlso: 'brings many valuable memories',
+    },
+    conclusion: {
+      subject: 'traveling',
+      action: 'take a short trip with family or friends when possible',
+    },
     followUps: [
       {
-        q: 'Do you prefer studying online or in a traditional classroom?',
-        a: 'I like studying online very much because I can save commuting time and review recorded lessons easily whenever I want.',
+        q: 'Do you like going away with your family? Why?',
+        a: 'Well, to be honest, I really enjoy traveling with my family because we can spend quality time together and feel comfortable.',
       },
       {
-        q: 'What kind of online courses are popular in your country?',
-        a: 'People from my country prefer practical courses such as English communication, IT, and soft skills because they can apply them directly to their jobs.',
+        q: 'What sort of holiday do people in your country prefer?',
+        a: 'In my country, people usually prefer beach holidays or mountain trips because it is natural, affordable, and fun.',
       },
       {
-        q: 'Why do some learners find it hard to focus when studying online?',
-        a: 'I think the reason why some learners lose focus is distractions at home. They often check social media or messages, so they need clear daily study plans.',
+        q: 'Why do young people choose different destinations from older people?',
+        a: 'I think the main reason is young people love adventure and new experiences. Besides, it helps us reduce stress after studying.',
       },
     ],
   },
   {
     id: 'exercise',
     label: 'Doing exercise',
-    topicSentence: 'doing regular exercise is essential for everyone',
-    centerNode: 'Exercise',
+    topicTitle: 'doing regular exercise is good for our health',
+    centerVi: 'Tập thể dục',
+    centerEn: 'Doing exercise',
     branches: [
-      'Improves physical health',
-      'Reduces daily stress',
-      'Makes us energetic',
-      'Your own ideas',
+      'Stay fit',
+      'Improve sleep',
+      'Reduce stress',
+      'Your own ideas (Feel energetic)',
     ],
-    points: [
-      'doing exercise improves physical health',
-      'doing exercise reduces daily stress',
-      'makes us feel more energetic',
-    ],
+    body: {
+      p1: 'doing exercise helps us stay fit',
+      p1Reason: 'keep our body strong and healthy',
+      p2: 'improves our sleep quality',
+      p2Example: 'fall asleep faster and deeper at night',
+      p3: 'it reduces daily stress',
+      p3Adj: 'useful',
+      p4: 'exercising makes us feel more energetic',
+      p4NotOnly: 'helps us relax after studying',
+      p4ButAlso: 'brings many long-term health benefits',
+    },
+    conclusion: {
+      subject: 'doing exercise',
+      action: 'spend 30 minutes playing sports or walking every day',
+    },
     followUps: [
       {
         q: 'Do you like doing morning exercise? Why?',
-        a: 'I like doing morning exercise very much because I can breathe fresh air and feel energetic for the whole day.',
+        a: 'Well, to be honest, I really enjoy doing morning exercise because it makes me feel energetic and fresh all day.',
       },
       {
-        q: 'What types of sport do young people in your country prefer?',
-        a: 'Young people from my country prefer active sports such as football, badminton, and jogging because they are affordable and easy to play with friends.',
+        q: 'What sports are popular in your country?',
+        a: 'In my country, people usually prefer jogging, badminton, and football because it is convenient, affordable, and fun.',
       },
       {
-        q: 'Why do many office workers skip exercising regularly?',
-        a: 'I think the reason why office workers skip exercising is their busy schedule. They often work late and feel tired, so they choose to rest at home instead.',
+        q: 'Do you think students should exercise more at school?',
+        a: 'I think the main reason is students sit in class for many hours. Besides, it helps us improve concentration and stay healthy.',
       },
     ],
   },
 ];
 
 const Part3Guide: React.FC = () => {
-  const [topicId, setTopicId] = useState<P3TopicExample['id']>('traveling');
+  const [topicId, setTopicId] = useState<P3TopicExample['id']>('reading');
   const cur = P3_TOPICS.find((t) => t.id === topicId) ?? P3_TOPICS[0];
 
   const fullPresentationText = [
-    `Some people believe that ${cur.topicSentence}.`,
-    `Firstly, ${cur.points[0]}.`,
-    `Secondly, ${cur.points[1]}.`,
-    `Thirdly, it ${cur.points[2]}.`,
-    `To sum up, ${cur.topicSentence}.`,
-    'Now, I will answer follow-up questions:',
+    `Today, I would like to talk about the topic ${cur.topicTitle}.`,
+    `Firstly, ${cur.body.p1}. Because it helps us ${cur.body.p1Reason}.`,
+    `Secondly, it ${cur.body.p2}. For example, we can ${cur.body.p2Example}.`,
+    `Thirdly, ${cur.body.p3}, which is very ${cur.body.p3Adj} for us.`,
+    `Finally, ${cur.body.p4}. It not only ${cur.body.p4NotOnly} but also ${cur.body.p4ButAlso}.`,
+    `To sum up, ${cur.conclusion.subject} brings many benefits, so everyone should ${cur.conclusion.action}.`,
+    'Now, I will answer the follow-up questions:',
     ...cur.followUps.map((item, i) => `${i + 1}. ${item.a}`),
   ].join('\n');
 
   const templateCopyText = [
-    'Some people believe that [Câu Topic đề bài].',
-    'Firstly, [Chủ đề + Ý 1].',
-    'Secondly, [Chủ đề + Ý 2].',
-    'Thirdly, it [Ý 3].',
-    'To sum up, [Câu Topic đề bài].',
-    'Now, I will answer follow-up questions:',
-    '1. [Trả lời câu hỏi phụ 1]',
-    '2. [Trả lời câu hỏi phụ 2]',
-    '3. [Trả lời câu hỏi phụ 3]',
+    'Intro: Today, I would like to talk about the topic [chép lại đề bài].',
+    'Body:',
+    '- Firstly, [Ý 1]. Because it helps us [giải thích / lợi ích: learn new things].',
+    '- Secondly, it [Ý 2]. For example, we can [ví dụ ngắn: remember things].',
+    '- Thirdly, [Ý 3], which is very [important / useful] for us.',
+    '- Finally, [Ý của bạn]. It not only [helps us relax] but also [brings many health benefits].',
+    'Conclusion: To sum up, [chủ đề] brings many benefits, so everyone should [làm việc này].',
+    'Follow-up: Now, I will answer the follow-up questions:',
+    '1. Well, to be honest, I really enjoy [V-ing] because [lý do].',
+    '2. In my country, people usually prefer [N / V-ing] because it is [tự nhiên / rẻ / vui].',
+    '3. I think the main reason is [S + V]. Besides, it helps us [lợi ích].',
   ].join('\n');
 
   return (
     <div className="space-y-6">
-      {/* Section 1: 6-Line Ultra-Compact Framework Table */}
+      {/* Section 1: Complete Easy-to-Memorize Template Table */}
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-            1. Khung nói Part 3 siêu gọn (6 dòng lắp thẳng từ đề &amp; sơ đồ)
+            1. Template đầy đủ dễ nhớ – dễ nói (Intro · Body 4 ý · Conclusion · Follow-up)
           </h3>
           <CopyButton text={templateCopyText} />
         </div>
@@ -827,94 +877,105 @@ const Part3Guide: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[var(--bg-raised)] text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--border-hairline)]">
-                <th className="py-2.5 px-3 w-28">Bước</th>
-                <th className="py-2.5 px-3">Khung học thuộc + Ô lấy từ đề</th>
-                <th className="py-2.5 px-3 w-52">Mẹo lắp nhanh</th>
+                <th className="py-2.5 px-3 w-28">Phần</th>
+                <th className="py-2.5 px-3">Khung học thuộc + Ô điền</th>
+                <th className="py-2.5 px-3 w-48">Mẹo lắp nhanh</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] text-xs sm:text-sm">
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap">
-                  Mở bài
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap align-top">
+                  Intro
                 </td>
-                <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  Some people believe that <Slot>Câu Topic đề bài</Slot>.
+                <td className="py-2.5 px-3 text-[var(--text-primary)] leading-relaxed">
+                  Today, I would like to talk about the topic <Slot>chép lại đề bài</Slot>.
                 </td>
-                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Đọc lại nguyên câu Topic trên đề
-                </td>
-              </tr>
-              <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap">
-                  Ý 1
-                </td>
-                <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  Firstly, <Slot>Chủ đề + Ý 1</Slot>.
-                </td>
-                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Ghép ô giữa + nhánh 1 trên sơ đồ
+                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)] align-top">
+                  Đọc nguyên câu chủ đề trên đề
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap">
-                  Ý 2
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap align-top">
+                  Body · Ý 1
                 </td>
-                <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  Secondly, <Slot>Chủ đề + Ý 2</Slot>.
+                <td className="py-2.5 px-3 text-[var(--text-primary)] leading-relaxed">
+                  Firstly, <Slot>Ý 1</Slot>. Because it helps us{' '}
+                  <Slot>giải thích / lợi ích: learn new things</Slot>.
                 </td>
-                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Ghép ô giữa + nhánh 2 trên sơ đồ
-                </td>
-              </tr>
-              <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap">
-                  Ý 3
-                </td>
-                <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  Thirdly, it <Slot>Ý 3</Slot>.
-                </td>
-                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Dùng &ldquo;it&rdquo; thay tên chủ đề cho đỡ lặp
+                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)] align-top">
+                  Nêu nhánh 1 + lý do ngắn
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--positive)] whitespace-nowrap">
-                  Kết bài
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap align-top">
+                  Body · Ý 2
                 </td>
-                <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  To sum up, <Slot>Câu Topic đề bài</Slot>.
+                <td className="py-2.5 px-3 text-[var(--text-primary)] leading-relaxed">
+                  Secondly, it <Slot>Ý 2</Slot>. For example, we can{' '}
+                  <Slot>ví dụ ngắn: remember things</Slot>.
                 </td>
-                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Nhắc lại nguyên câu Topic để chốt bài
+                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)] align-top">
+                  Nêu nhánh 2 + 1 ví dụ cụ thể
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--positive)] whitespace-nowrap">
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap align-top">
+                  Body · Ý 3
+                </td>
+                <td className="py-2.5 px-3 text-[var(--text-primary)] leading-relaxed">
+                  Thirdly, <Slot>Ý 3</Slot>, which is very{' '}
+                  <Slot>important / useful</Slot> for us.
+                </td>
+                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)] align-top">
+                  Cộng điểm ngữ pháp &ldquo;, which is...&rdquo;
+                </td>
+              </tr>
+              <tr className="bg-[var(--bg-card)]">
+                <td className="py-2.5 px-3 font-semibold text-[var(--positive)] whitespace-nowrap align-top">
+                  Body · Ý 4
+                </td>
+                <td className="py-2.5 px-3 text-[var(--text-primary)] leading-relaxed">
+                  Finally, <Slot>Ý của bạn</Slot>. It not only{' '}
+                  <Slot>helps us relax</Slot> but also{' '}
+                  <Slot>brings many health benefits</Slot>.
+                </td>
+                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)] align-top">
+                  Chốt nhánh <em>Your own ideas</em> bằng <em>not only... but also</em>
+                </td>
+              </tr>
+              <tr className="bg-[var(--bg-card)]">
+                <td className="py-2.5 px-3 font-semibold text-[var(--positive)] whitespace-nowrap align-top">
+                  Conclusion
+                </td>
+                <td className="py-2.5 px-3 text-[var(--text-primary)] leading-relaxed">
+                  To sum up, <Slot>chủ đề</Slot> brings many benefits, so everyone should{' '}
+                  <Slot>làm việc này</Slot>.
+                </td>
+                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)] align-top">
+                  Tóm gọn lợi ích + lời khuyên chung
+                </td>
+              </tr>
+              <tr className="bg-[var(--bg-card)]">
+                <td className="py-2.5 px-3 font-semibold text-[var(--text-secondary)] whitespace-nowrap align-top">
                   Follow-up
                 </td>
-                <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  Now, I will answer follow-up questions: <Slot>Câu 1 → 2 → 3</Slot>
+                <td className="py-2.5 px-3 text-[var(--text-primary)] leading-relaxed">
+                  Now, I will answer the follow-up questions: <Slot>Câu 1 → 2 → 3</Slot>
                 </td>
-                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Đọc câu chuyển rồi trả lời 3 câu hỏi phụ
+                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)] align-top">
+                  Đọc câu dẫn rồi trả lời 3 câu hỏi phụ
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div className="rounded-lg border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-          <span className="font-semibold text-[var(--accent)]">
-            Mẹo nâng band B2 (tùy chọn):
-          </span>{' '}
-          Nếu còn thời gian, bạn có thể thêm 1 vế <span className="font-mono text-[var(--text-primary)]">because...</span> sau mỗi ý hoặc thêm <span className="font-mono text-[var(--text-primary)]">Finally, [Ý riêng của bạn].</span> cho nhánh <em>Your own ideas</em>.
-        </div>
       </div>
 
-      {/* Section 2: Interactive Mind-Map + Matched Full Speech */}
+      {/* Section 2: Interactive Branching Mind-Map + Complete Matched Speech */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-            2. Đề mẫu &amp; Bài nói lắp chuẩn 1–1 (lắp thẳng từ sơ đồ)
+            2. Đề mẫu &amp; Bài nói lắp chuẩn 1–1 (đủ 4 nhánh + 3 câu Follow-up)
           </h3>
           <div className="flex flex-wrap gap-1.5">
             {P3_TOPICS.map((t) => (
@@ -935,44 +996,42 @@ const Part3Guide: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
-          {/* Left: Exam Card & Mind-Map */}
+          {/* Left: Horizontal Branching Mind-Map & Follow-up Questions */}
           <div className="xl:col-span-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-raised)] p-4 space-y-3.5">
-            <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              <span className="font-semibold text-[var(--text-primary)]">Topic: </span>
-              <span className="capitalize">{cur.topicSentence}.</span>
-            </div>
-
-            {/* Cross Mind-map */}
+            {/* Mind-map Box */}
             <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3">
-              <div className="grid grid-cols-3 gap-1.5 items-center text-center text-[11px] leading-tight">
-                <div />
-                <div className="px-2 py-1.5 rounded-md bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--text-primary)] font-medium">
-                  {cur.branches[0]}
+              <div className="flex items-center gap-2.5">
+                <div className="w-28 shrink-0 px-2.5 py-3 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] text-center">
+                  <div className="text-xs font-semibold">{cur.centerVi}</div>
+                  <div className="text-[11px] opacity-90">({cur.centerEn})</div>
                 </div>
-                <div />
-
-                <div className="px-2 py-1.5 rounded-md bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--text-primary)] font-medium">
-                  {cur.branches[1]}
+                <div className="flex-1 space-y-1.5">
+                  {cur.branches.map((branch, idx) => {
+                    const isOwn = idx === 3;
+                    return (
+                      <div
+                        key={idx}
+                        className={`px-2.5 py-1.5 rounded-md text-xs font-medium border ${
+                          isOwn
+                            ? 'bg-[var(--bg-raised)] border-[var(--border-strong)] text-[var(--text-primary)] italic'
+                            : 'bg-[var(--accent-soft)] border-[var(--accent)]/30 text-[var(--text-primary)]'
+                        }`}
+                      >
+                        <span className="font-mono text-[10px] text-[var(--accent)] mr-1.5">
+                          {idx + 1}.
+                        </span>
+                        {branch}
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="px-2 py-2 rounded-md bg-[var(--accent)] text-[var(--accent-text)] font-semibold">
-                  {cur.centerNode}
-                </div>
-                <div className="px-2 py-1.5 rounded-md bg-[var(--bg-raised)] border border-[var(--border-hairline)] text-[var(--text-secondary)] italic">
-                  {cur.branches[3]}
-                </div>
-
-                <div />
-                <div className="px-2 py-1.5 rounded-md bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--text-primary)] font-medium">
-                  {cur.branches[2]}
-                </div>
-                <div />
               </div>
             </div>
 
             {/* 3 Follow-up Questions */}
             <div className="space-y-1.5">
               <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                3 câu hỏi phụ (Follow-up)
+                Follow-up Questions
               </div>
               <ol className="space-y-1.5 text-xs text-[var(--text-primary)]">
                 {cur.followUps.map((item, idx) => (
@@ -991,7 +1050,7 @@ const Part3Guide: React.FC = () => {
           <div className="xl:col-span-7 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-raised)] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
               <span className="text-xs font-semibold text-[var(--text-primary)]">
-                Bài nói mẫu theo đúng công thức
+                Bài nói mẫu lắp đúng Template
               </span>
               <div className="flex items-center gap-1.5">
                 <SpeakButton text={fullPresentationText} label="Nghe cả bài" />
@@ -1000,44 +1059,89 @@ const Part3Guide: React.FC = () => {
             </div>
 
             <div className="space-y-2.5 text-xs sm:text-sm leading-relaxed text-[var(--text-primary)]">
-              <p>
-                Some people believe that{' '}
-                <span className="text-[var(--accent)] font-medium italic">
-                  {cur.topicSentence}.
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--accent)] mr-1.5">
+                  Intro:
                 </span>
-              </p>
+                Today, I would like to talk about the topic{' '}
+                <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                  {cur.topicTitle}
+                </span>
+                .
+              </div>
 
-              <div className="space-y-0.5">
+              <div className="space-y-1">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--accent)]">
+                  Body:
+                </div>
                 <p>
-                  Firstly,{' '}
-                  <span className="text-[var(--accent)] font-medium italic">
-                    {cur.points[0]}.
+                  • Firstly,{' '}
+                  <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                    {cur.body.p1}
                   </span>
+                  . Because it helps us{' '}
+                  <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                    {cur.body.p1Reason}
+                  </span>
+                  .
                 </p>
                 <p>
-                  Secondly,{' '}
-                  <span className="text-[var(--accent)] font-medium italic">
-                    {cur.points[1]}.
+                  • Secondly, it{' '}
+                  <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                    {cur.body.p2}
                   </span>
+                  . For example, we can{' '}
+                  <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                    {cur.body.p2Example}
+                  </span>
+                  .
                 </p>
                 <p>
-                  Thirdly, it{' '}
-                  <span className="text-[var(--accent)] font-medium italic">
-                    {cur.points[2]}.
+                  • Thirdly,{' '}
+                  <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                    {cur.body.p3}
                   </span>
+                  , which is very{' '}
+                  <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                    {cur.body.p3Adj}
+                  </span>{' '}
+                  for us.
+                </p>
+                <p>
+                  • Finally,{' '}
+                  <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                    {cur.body.p4}
+                  </span>
+                  . It not only{' '}
+                  <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                    {cur.body.p4NotOnly}
+                  </span>{' '}
+                  but also{' '}
+                  <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                    {cur.body.p4ButAlso}
+                  </span>
+                  .
                 </p>
               </div>
 
-              <p>
-                To sum up,{' '}
-                <span className="text-[var(--accent)] font-medium italic">
-                  {cur.topicSentence}.
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--positive)] mr-1.5">
+                  Conclusion:
                 </span>
-              </p>
+                To sum up,{' '}
+                <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                  {cur.conclusion.subject}
+                </span>{' '}
+                brings many benefits, so everyone should{' '}
+                <span className="px-1 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">
+                  {cur.conclusion.action}
+                </span>
+                .
+              </div>
 
               <div className="pt-2 border-t border-[var(--border-hairline)] space-y-1.5">
                 <p className="font-medium text-[var(--text-secondary)]">
-                  Now, I will answer follow-up questions:
+                  Now, I will answer the follow-up questions:
                 </p>
                 {cur.followUps.map((item, idx) => (
                   <div
@@ -1059,46 +1163,45 @@ const Part3Guide: React.FC = () => {
         </div>
       </div>
 
-      {/* Section 3: Quick Follow-up Formula Table */}
+      {/* Section 3: Quick Follow-up Formula Table (Matching Slide) */}
       <div className="space-y-2.5">
         <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-          3. Bảng khung trả lời nhanh 3 dạng câu hỏi Follow-up
+          3. Bảng khung trả lời nhanh 3 câu Follow-up
         </h3>
         <div className="rounded-xl border border-[var(--border-hairline)] overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[var(--bg-raised)] text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--border-hairline)]">
                 <th className="py-2 px-3 w-52">Dạng câu hỏi</th>
-                <th className="py-2 px-3">Khung trả lời dễ lắp</th>
+                <th className="py-2 px-3">Khung trả lời dễ nhớ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] text-xs">
               <tr className="bg-[var(--bg-card)]">
                 <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">
-                  1. Hỏi thích/không (Do you like...?)
+                  1. Sở thích (Do you like...?)
                 </td>
                 <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  I like <Slot>hoạt động</Slot> very much because I can{' '}
-                  <Slot>lợi ích 1</Slot> and <Slot>lợi ích 2</Slot>.
+                  Well, to be honest, I really enjoy <Slot>V-ing</Slot> because{' '}
+                  <Slot>lý do</Slot>.
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
                 <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">
-                  2. Hỏi thói quen / lựa chọn (What sort of...?)
+                  2. Phổ biến (What kind of...?)
                 </td>
                 <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  People from my country prefer <Slot>lựa chọn</Slot> such as{' '}
-                  <Slot>ví dụ 1, 2</Slot> because they can <Slot>lý do</Slot>.
+                  In my country, people usually prefer <Slot>N / V-ing</Slot> because it is{' '}
+                  <Slot>tự nhiên / rẻ / vui</Slot>.
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
                 <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">
-                  3. Hỏi nguyên nhân (Why do you think...?)
+                  3. Ý kiến / Lý do (Do you think...?)
                 </td>
                 <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  I think the reason why <Slot>vấn đề</Slot> is{' '}
-                  <Slot>nguyên nhân</Slot>. <Slot>Đối tượng</Slot> prefer to{' '}
-                  <Slot>V</Slot>, so they often <Slot>hành động</Slot>.
+                  I think the main reason is <Slot>S + V</Slot>. Besides, it helps us{' '}
+                  <Slot>lợi ích</Slot>.
                 </td>
               </tr>
             </tbody>
