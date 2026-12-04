@@ -680,235 +680,425 @@ const Part2Guide: React.FC = () => {
   );
 };
 
-const P3_SAMPLES = [
+interface P3TopicExample {
+  id: 'traveling' | 'online-learning' | 'exercise';
+  label: string;
+  topicSentence: string;
+  centerNode: string;
+  branches: [string, string, string, string]; // [top, left, bottom, right]
+  points: [string, string, string];
+  followUps: { q: string; a: string }[];
+}
+
+const P3_TOPICS: P3TopicExample[] = [
+  {
+    id: 'traveling',
+    label: 'Traveling (Mẫu chuẩn)',
+    topicSentence:
+      'traveling is an essential experience that everyone should have more often',
+    centerNode: 'Traveling',
+    branches: [
+      'Broadens our mind',
+      'Widens our network',
+      'Sharpens our skills',
+      'Your own ideas',
+    ],
+    points: [
+      'traveling broadens our mind',
+      'traveling widens our network',
+      'sharpens our skills',
+    ],
+    followUps: [
+      {
+        q: 'Do you like going away with your family? Why/ why not?',
+        a: 'I like going away with my family very much because I can spend more time with my family and we can have more happy memories together.',
+      },
+      {
+        q: 'What sort of holiday do people from your country prefer?',
+        a: 'People from my country prefer eco-holidays such as camping, hiking, or going to the beach because they can live near nature and stay away from their busy life.',
+      },
+      {
+        q: 'Why do you think young people choose different holiday destinations from other people?',
+        a: 'I think the reason why young people choose different holiday destinations from other people is their interest. Young people prefer to explore new places, so they often go to the mountains and beaches to enjoy their holidays.',
+      },
+    ],
+  },
+  {
+    id: 'online-learning',
+    label: 'Online learning',
+    topicSentence: 'online learning brings many benefits to students',
+    centerNode: 'Online learning',
+    branches: [
+      'Saves commuting time',
+      'Flexible schedule',
+      'Improves self-study skills',
+      'Your own ideas',
+    ],
+    points: [
+      'online learning saves commuting time',
+      'online learning offers a flexible schedule',
+      'improves self-study skills',
+    ],
+    followUps: [
+      {
+        q: 'Do you prefer studying online or in a traditional classroom?',
+        a: 'I like studying online very much because I can save commuting time and review recorded lessons easily whenever I want.',
+      },
+      {
+        q: 'What kind of online courses are popular in your country?',
+        a: 'People from my country prefer practical courses such as English communication, IT, and soft skills because they can apply them directly to their jobs.',
+      },
+      {
+        q: 'Why do some learners find it hard to focus when studying online?',
+        a: 'I think the reason why some learners lose focus is distractions at home. They often check social media or messages, so they need clear daily study plans.',
+      },
+    ],
+  },
   {
     id: 'exercise',
     label: 'Doing exercise',
-    q: 'What are the benefits of doing exercise?',
-    text: 'Well, one major benefit of exercise is that it is beneficial for our health. By exercising regularly, people can stay fit and reduce stress. It is also a relaxing way to take a break from work or study.',
+    topicSentence: 'doing regular exercise is essential for everyone',
+    centerNode: 'Exercise',
+    branches: [
+      'Improves physical health',
+      'Reduces daily stress',
+      'Makes us energetic',
+      'Your own ideas',
+    ],
+    points: [
+      'doing exercise improves physical health',
+      'doing exercise reduces daily stress',
+      'makes us feel more energetic',
+    ],
+    followUps: [
+      {
+        q: 'Do you like doing morning exercise? Why?',
+        a: 'I like doing morning exercise very much because I can breathe fresh air and feel energetic for the whole day.',
+      },
+      {
+        q: 'What types of sport do young people in your country prefer?',
+        a: 'Young people from my country prefer active sports such as football, badminton, and jogging because they are affordable and easy to play with friends.',
+      },
+      {
+        q: 'Why do many office workers skip exercising regularly?',
+        a: 'I think the reason why office workers skip exercising is their busy schedule. They often work late and feel tired, so they choose to rest at home instead.',
+      },
+    ],
   },
-  {
-    id: 'english',
-    label: 'Learning English',
-    q: 'What are the advantages of learning English?',
-    text: 'Well, one major benefit of learning English is that it can create more job opportunities. It is also valuable for traveling because people can communicate with foreigners more easily. Another advantage is that it allows learners to access more information online.',
-  },
-  {
-    id: 'reading',
-    label: 'Reading books',
-    q: 'Why is reading books useful?',
-    text: 'One major benefit of reading books is that it improves knowledge and vocabulary. This allows people to communicate and learn more effectively. By reading regularly, people can also relax after a busy day.',
-  },
-] as const;
+];
 
 const Part3Guide: React.FC = () => {
-  const [sampleId, setSampleId] = useState<'exercise' | 'english' | 'reading'>('exercise');
-  const curSample = P3_SAMPLES.find((s) => s.id === sampleId) ?? P3_SAMPLES[0];
+  const [topicId, setTopicId] = useState<P3TopicExample['id']>('traveling');
+  const cur = P3_TOPICS.find((t) => t.id === topicId) ?? P3_TOPICS[0];
+
+  const fullPresentationText = [
+    `Some people believe that ${cur.topicSentence}.`,
+    `Firstly, ${cur.points[0]}.`,
+    `Secondly, ${cur.points[1]}.`,
+    `Thirdly, it ${cur.points[2]}.`,
+    `To sum up, ${cur.topicSentence}.`,
+    'Now, I will answer follow-up questions:',
+    ...cur.followUps.map((item, i) => `${i + 1}. ${item.a}`),
+  ].join('\n');
+
+  const templateCopyText = [
+    'Some people believe that [Câu Topic đề bài].',
+    'Firstly, [Chủ đề + Ý 1].',
+    'Secondly, [Chủ đề + Ý 2].',
+    'Thirdly, it [Ý 3].',
+    'To sum up, [Câu Topic đề bài].',
+    'Now, I will answer follow-up questions:',
+    '1. [Trả lời câu hỏi phụ 1]',
+    '2. [Trả lời câu hỏi phụ 2]',
+    '3. [Trả lời câu hỏi phụ 3]',
+  ].join('\n');
 
   return (
     <div className="space-y-6">
-      {/* Section 1: 3-Part Formula Flow */}
+      {/* Section 1: 6-Line Ultra-Compact Framework Table */}
       <div className="space-y-2.5">
-        <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-          1. Công thức vàng 3 vế cho mọi nhánh ý &amp; Follow-up
-        </h3>
-        <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3.5 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm">
-          <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-card)] border border-[var(--border-hairline)] font-semibold text-[var(--text-primary)]">
-            1. Lợi ích chính (Main benefit)
-          </span>
-          <ArrowRight className="w-4 h-4 text-[var(--accent)] shrink-0" />
-          <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-card)] border border-[var(--border-hairline)] font-semibold text-[var(--text-primary)]">
-            2. Lý do (Reason)
-          </span>
-          <ArrowRight className="w-4 h-4 text-[var(--accent)] shrink-0" />
-          <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-card)] border border-[var(--border-hairline)] font-semibold text-[var(--text-primary)]">
-            3. Kết quả (This allows people to...)
-          </span>
-        </div>
-      </div>
-
-      {/* Section 2: 5-Row Outline Table */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-            2. Bảng khung nối 4 ý trên sơ đồ (chỉ 5 dòng)
+            1. Khung nói Part 3 siêu gọn (6 dòng lắp thẳng từ đề &amp; sơ đồ)
           </h3>
-          <CopyButton
-            text={[
-              'Well, I would say [Chủ đề] brings several important benefits.',
-              'One major benefit is that [Ý 1]. This allows people to [kết quả 1].',
-              'Another advantage is that [Ý 2]. By [V-ing], people can [kết quả 2].',
-              'Besides that, [Ý 3]. As a result, [kết quả 3].',
-              'On top of that, I’d like to add [Ý tự nghĩ]. Therefore, [Chủ đề] is truly valuable in daily life.',
-            ].join('\n')}
-          />
+          <CopyButton text={templateCopyText} />
         </div>
         <div className="rounded-xl border border-[var(--border-hairline)] overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[var(--bg-raised)] text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--border-hairline)]">
-                <th className="py-2.5 px-3 w-28">Vị trí</th>
-                <th className="py-2.5 px-3">Khung câu + Ô điền</th>
-                <th className="py-2.5 px-3 w-44">Mục tiêu</th>
+                <th className="py-2.5 px-3 w-28">Bước</th>
+                <th className="py-2.5 px-3">Khung học thuộc + Ô lấy từ đề</th>
+                <th className="py-2.5 px-3 w-52">Mẹo lắp nhanh</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] text-xs sm:text-sm">
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">Mở bài</td>
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap">
+                  Mở bài
+                </td>
                 <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  Well, I would say <Slot>Chủ đề</Slot> brings several important benefits.
+                  Some people believe that <Slot>Câu Topic đề bài</Slot>.
                 </td>
                 <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Nhắc lại câu trung tâm
+                  Đọc lại nguyên câu Topic trên đề
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">Ý 1</td>
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap">
+                  Ý 1
+                </td>
                 <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  One major benefit is that <Slot>Ý 1</Slot>. This allows people to{' '}
-                  <Slot>V...</Slot>.
+                  Firstly, <Slot>Chủ đề + Ý 1</Slot>.
                 </td>
                 <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Nêu ý + câu kết quả
+                  Ghép ô giữa + nhánh 1 trên sơ đồ
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">Ý 2</td>
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap">
+                  Ý 2
+                </td>
                 <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  Another advantage is that <Slot>Ý 2</Slot>. By <Slot>V-ing</Slot>, people can{' '}
-                  <Slot>V...</Slot>.
+                  Secondly, <Slot>Chủ đề + Ý 2</Slot>.
                 </td>
                 <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Đa dạng hóa câu
+                  Ghép ô giữa + nhánh 2 trên sơ đồ
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">Ý 3</td>
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)] whitespace-nowrap">
+                  Ý 3
+                </td>
                 <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  Besides that, <Slot>Ý 3</Slot>. As a result, <Slot>S + V...</Slot>.
+                  Thirdly, it <Slot>Ý 3</Slot>.
                 </td>
                 <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Chốt kết quả rõ ràng
+                  Dùng &ldquo;it&rdquo; thay tên chủ đề cho đỡ lặp
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--positive)]">Ý mình + Kết</td>
+                <td className="py-2.5 px-3 font-semibold text-[var(--positive)] whitespace-nowrap">
+                  Kết bài
+                </td>
                 <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  On top of that, I’d like to add <Slot>Ý tự nghĩ</Slot>. Therefore,{' '}
-                  <Slot>Chủ đề</Slot> is truly valuable in daily life.
+                  To sum up, <Slot>Câu Topic đề bài</Slot>.
                 </td>
                 <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
-                  Hoàn tất Your own idea
+                  Nhắc lại nguyên câu Topic để chốt bài
+                </td>
+              </tr>
+              <tr className="bg-[var(--bg-card)]">
+                <td className="py-2.5 px-3 font-semibold text-[var(--positive)] whitespace-nowrap">
+                  Follow-up
+                </td>
+                <td className="py-2.5 px-3 text-[var(--text-primary)]">
+                  Now, I will answer follow-up questions: <Slot>Câu 1 → 2 → 3</Slot>
+                </td>
+                <td className="py-2.5 px-3 text-xs text-[var(--text-secondary)]">
+                  Đọc câu chuyển rồi trả lời 3 câu hỏi phụ
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <div className="rounded-lg border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+          <span className="font-semibold text-[var(--accent)]">
+            Mẹo nâng band B2 (tùy chọn):
+          </span>{' '}
+          Nếu còn thời gian, bạn có thể thêm 1 vế <span className="font-mono text-[var(--text-primary)]">because...</span> sau mỗi ý hoặc thêm <span className="font-mono text-[var(--text-primary)]">Finally, [Ý riêng của bạn].</span> cho nhánh <em>Your own ideas</em>.
+        </div>
       </div>
 
-      {/* Section 3: 3-Column Connector Table */}
+      {/* Section 2: Interactive Mind-Map + Matched Full Speech */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            2. Đề mẫu &amp; Bài nói lắp chuẩn 1–1 (lắp thẳng từ sơ đồ)
+          </h3>
+          <div className="flex flex-wrap gap-1.5">
+            {P3_TOPICS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTopicId(t.id)}
+                className={`h-7 px-3 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
+                  topicId === t.id
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+          {/* Left: Exam Card & Mind-Map */}
+          <div className="xl:col-span-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-raised)] p-4 space-y-3.5">
+            <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              <span className="font-semibold text-[var(--text-primary)]">Topic: </span>
+              <span className="capitalize">{cur.topicSentence}.</span>
+            </div>
+
+            {/* Cross Mind-map */}
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3">
+              <div className="grid grid-cols-3 gap-1.5 items-center text-center text-[11px] leading-tight">
+                <div />
+                <div className="px-2 py-1.5 rounded-md bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--text-primary)] font-medium">
+                  {cur.branches[0]}
+                </div>
+                <div />
+
+                <div className="px-2 py-1.5 rounded-md bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--text-primary)] font-medium">
+                  {cur.branches[1]}
+                </div>
+                <div className="px-2 py-2 rounded-md bg-[var(--accent)] text-[var(--accent-text)] font-semibold">
+                  {cur.centerNode}
+                </div>
+                <div className="px-2 py-1.5 rounded-md bg-[var(--bg-raised)] border border-[var(--border-hairline)] text-[var(--text-secondary)] italic">
+                  {cur.branches[3]}
+                </div>
+
+                <div />
+                <div className="px-2 py-1.5 rounded-md bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--text-primary)] font-medium">
+                  {cur.branches[2]}
+                </div>
+                <div />
+              </div>
+            </div>
+
+            {/* 3 Follow-up Questions */}
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                3 câu hỏi phụ (Follow-up)
+              </div>
+              <ol className="space-y-1.5 text-xs text-[var(--text-primary)]">
+                {cur.followUps.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-1.5">
+                    <span className="font-mono text-[var(--accent)] shrink-0">
+                      {idx + 1}.
+                    </span>
+                    <span className="leading-snug">{item.q}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          {/* Right: Complete Matched Speech */}
+          <div className="xl:col-span-7 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-raised)] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
+                Bài nói mẫu theo đúng công thức
+              </span>
+              <div className="flex items-center gap-1.5">
+                <SpeakButton text={fullPresentationText} label="Nghe cả bài" />
+                <CopyButton text={fullPresentationText} />
+              </div>
+            </div>
+
+            <div className="space-y-2.5 text-xs sm:text-sm leading-relaxed text-[var(--text-primary)]">
+              <p>
+                Some people believe that{' '}
+                <span className="text-[var(--accent)] font-medium italic">
+                  {cur.topicSentence}.
+                </span>
+              </p>
+
+              <div className="space-y-0.5">
+                <p>
+                  Firstly,{' '}
+                  <span className="text-[var(--accent)] font-medium italic">
+                    {cur.points[0]}.
+                  </span>
+                </p>
+                <p>
+                  Secondly,{' '}
+                  <span className="text-[var(--accent)] font-medium italic">
+                    {cur.points[1]}.
+                  </span>
+                </p>
+                <p>
+                  Thirdly, it{' '}
+                  <span className="text-[var(--accent)] font-medium italic">
+                    {cur.points[2]}.
+                  </span>
+                </p>
+              </div>
+
+              <p>
+                To sum up,{' '}
+                <span className="text-[var(--accent)] font-medium italic">
+                  {cur.topicSentence}.
+                </span>
+              </p>
+
+              <div className="pt-2 border-t border-[var(--border-hairline)] space-y-1.5">
+                <p className="font-medium text-[var(--text-secondary)]">
+                  Now, I will answer follow-up questions:
+                </p>
+                {cur.followUps.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start justify-between gap-2 bg-[var(--bg-card)] rounded-lg px-2.5 py-2 border border-[var(--border-hairline)]"
+                  >
+                    <p className="text-xs sm:text-sm text-[var(--text-primary)]">
+                      <span className="font-mono text-[var(--accent)] mr-1.5">
+                        {idx + 1}.
+                      </span>
+                      {item.a}
+                    </p>
+                    <SpeakButton text={item.a} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Section 3: Quick Follow-up Formula Table */}
       <div className="space-y-2.5">
         <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-          3. Bảng cụm nối ngắn gọn theo chức năng
+          3. Bảng khung trả lời nhanh 3 dạng câu hỏi Follow-up
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3.5 space-y-2">
-            <div className="text-xs font-semibold text-[var(--accent)]">
-              Mở ý chính (+ that)
-            </div>
-            <ul className="text-xs text-[var(--text-primary)] space-y-1 font-mono">
-              <li>• One major benefit is that...</li>
-              <li>• One clear advantage is that...</li>
-              <li>• The main benefit is that...</li>
-              <li>• One reason is that...</li>
-            </ul>
-          </div>
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3.5 space-y-2">
-            <div className="text-xs font-semibold text-[var(--accent)]">
-              Thêm ý tiếp theo
-            </div>
-            <ul className="text-xs text-[var(--text-primary)] space-y-1 font-mono">
-              <li>• Another advantage is that...</li>
-              <li>• Besides that, ...</li>
-              <li>• In addition, ...</li>
-              <li>• On top of that, ...</li>
-            </ul>
-          </div>
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3.5 space-y-2">
-            <div className="text-xs font-semibold text-[var(--positive)]">
-              Chốt kết quả
-            </div>
-            <ul className="text-xs text-[var(--text-primary)] space-y-1 font-mono">
-              <li>• This allows people to...</li>
-              <li>• This means that...</li>
-              <li>• As a result, ...</li>
-              <li>• Therefore, ...</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      {/* Section 4: Worked Examples + Good vs Bad Benchmark Table */}
-      <div className="space-y-3">
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-raised)] p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-              4. Câu trả lời mẫu chuẩn B2 (cho ý &amp; Follow-up)
-            </h3>
-            <div className="flex flex-wrap gap-1.5">
-              {P3_SAMPLES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setSampleId(s.id)}
-                  className={`h-7 px-3 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
-                    sampleId === s.id
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-medium text-[var(--text-secondary)]">
-              Câu hỏi: &ldquo;{curSample.q}&rdquo;
-            </div>
-            <div className="flex items-center gap-1.5">
-              <SpeakButton text={curSample.text} label="Nghe mẫu" />
-              <CopyButton text={curSample.text} />
-            </div>
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
-            {curSample.text}
-          </p>
-        </div>
-
         <div className="rounded-xl border border-[var(--border-hairline)] overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[var(--bg-raised)] text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--border-hairline)]">
-                <th className="py-2 px-3 w-36">Tiêu chí</th>
-                <th className="py-2 px-3">Cách nói nên dùng vs cần tránh</th>
+                <th className="py-2 px-3 w-52">Dạng câu hỏi</th>
+                <th className="py-2 px-3">Khung trả lời dễ lắp</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] text-xs">
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--positive)]">
-                  ✓ Nên nói (Đủ 3 vế)
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">
+                  1. Hỏi thích/không (Do you like...?)
                 </td>
                 <td className="py-2.5 px-3 text-[var(--text-primary)]">
-                  &ldquo;One major benefit of reading books is that it improves knowledge and vocabulary. This allows people to communicate more effectively.&rdquo;
+                  I like <Slot>hoạt động</Slot> very much because I can{' '}
+                  <Slot>lợi ích 1</Slot> and <Slot>lợi ích 2</Slot>.
                 </td>
               </tr>
               <tr className="bg-[var(--bg-card)]">
-                <td className="py-2.5 px-3 font-semibold text-[var(--hue-pink)]">
-                  ✕ Tránh nói (Chung chung)
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">
+                  2. Hỏi thói quen / lựa chọn (What sort of...?)
                 </td>
-                <td className="py-2.5 px-3 text-[var(--text-muted)] line-through">
-                  &ldquo;Reading books is very good and has many benefits for everyone.&rdquo;
+                <td className="py-2.5 px-3 text-[var(--text-primary)]">
+                  People from my country prefer <Slot>lựa chọn</Slot> such as{' '}
+                  <Slot>ví dụ 1, 2</Slot> because they can <Slot>lý do</Slot>.
+                </td>
+              </tr>
+              <tr className="bg-[var(--bg-card)]">
+                <td className="py-2.5 px-3 font-semibold text-[var(--accent)]">
+                  3. Hỏi nguyên nhân (Why do you think...?)
+                </td>
+                <td className="py-2.5 px-3 text-[var(--text-primary)]">
+                  I think the reason why <Slot>vấn đề</Slot> is{' '}
+                  <Slot>nguyên nhân</Slot>. <Slot>Đối tượng</Slot> prefer to{' '}
+                  <Slot>V</Slot>, so they often <Slot>hành động</Slot>.
                 </td>
               </tr>
             </tbody>

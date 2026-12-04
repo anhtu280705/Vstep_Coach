@@ -509,54 +509,47 @@ export const SKILL_GUIDES: SkillGuide[] = [
     title: 'Topic Development (Phát triển chủ đề + Follow-up)',
     duration: '1 phút chuẩn bị · ~3p thuyết trình + 1p câu hỏi phụ',
     taskInfo:
-      'Nói theo sơ đồ 3 ý sẵn + 1 ý tự nghĩ (Your own idea) và trả lời Follow-up bằng công thức: Lợi ích chính + Lý do + Kết quả.',
+      'Áp dụng khung nói Part 3 siêu gọn 6 dòng lắp thẳng từ đề bài & sơ đồ (Some people believe that... / Firstly / Secondly / Thirdly / To sum up) rồi nối sang trả lời 3 câu Follow-up.',
     steps: [
-      '1p nháp: Chọn 1 ý thứ 4 dễ nói từ bảng vũ khí (save time / reduce stress / improve knowledge).',
-      'Mở (1 câu): Nhắc lại chủ đề trung tâm.',
-      'Thân bài (4 ý): Mỗi ý nói gọn 2 câu theo công thức [Nêu ý] + [Lý do / Kết quả: This allows people to... / By V-ing...].',
-      'Follow-up: Trả lời gọn 2–3 câu theo đúng khung Lợi ích + Lý do + Kết quả (hoặc 4 bước Part 1).',
+      'Mở bài: Đọc nguyên câu Topic sau cụm "Some people believe that [Câu Topic đề bài]."',
+      'Thân bài (3 nhánh sơ đồ): Lắp lần lượt "Firstly, [Chủ đề + Ý 1]." · "Secondly, [Chủ đề + Ý 2]." · "Thirdly, it [Ý 3]." (nếu còn thời gian thì thêm vế because... hoặc Ý riêng).',
+      'Kết bài: Chốt lại bằng "To sum up, [Câu Topic đề bài]."',
+      'Chuyển sang Follow-up: Đọc câu dẫn "Now, I will answer follow-up questions:" rồi trả lời lần lượt câu 1 → 2 → 3 (mỗi câu 1–2 câu rõ lý do/ví dụ).',
     ],
     traps: [
-      'Chỉ đọc nguyên cụm từ trên sơ đồ mà không kéo dài thêm câu Kết quả ("This means that... / As a result...").',
-      'Quên ô "Your own idea" hoặc quên trả lời câu hỏi Follow-up ở cuối màn hình.',
+      'Ngập ngừng hoặc bỏ sót câu chốt "To sum up, [Topic]" trước khi chuyển sang trả lời 3 câu hỏi phụ.',
+      'Quên đọc câu chuyển tiếp "Now, I will answer follow-up questions:" hoặc bỏ sót câu hỏi số 2–3 ở cuối đề.',
     ],
     templates: [
       {
-        label: 'Khung nối 4 ý sơ đồ (học thuộc 5 dòng)',
+        label: 'Khung nói Part 3 siêu gọn (6 dòng lắp thẳng từ đề)',
         phrases: [
-          'Mở: Well, I would say [Chủ đề] brings several important benefits.',
-          'Ý 1: One major benefit is that [Ý 1]. This allows people to [V...].',
-          'Ý 2: Another advantage is that [Ý 2]. By [V-ing], people can [V...].',
-          'Ý 3: Besides that, [Ý 3]. As a result, [S + V...].',
-          'Ý của bạn + Kết: On top of that, I’d like to add [Ý riêng]. Therefore, [Chủ đề] is truly valuable in daily life.',
+          'Mở: Some people believe that [Câu Topic đề bài].',
+          'Ý 1: Firstly, [Chủ đề + Ý 1].',
+          'Ý 2: Secondly, [Chủ đề + Ý 2].',
+          'Ý 3: Thirdly, it [Ý 3].',
+          'Kết: To sum up, [Câu Topic đề bài].',
+          'Chuyển tiếp: Now, I will answer follow-up questions:',
         ],
       },
       {
-        label: 'Bộ cụm nối ngắn gọn theo chức năng',
+        label: 'Khung trả lời nhanh 3 dạng câu hỏi Follow-up',
         phrases: [
-          'Mở ý chính: One major benefit (of ...) is that ... / One clear advantage is that ... / The main benefit is that ... / One reason is that ...',
-          'Thêm ý mới: Another advantage is that ... / Besides that, ... / In addition, ... / On top of that, ...',
-          'Nói kết quả: This means that ... / As a result, ... / Therefore, ... / This allows people to ...',
-        ],
-      },
-      {
-        label: '3 câu trả lời mẫu ngắn chuẩn B2 (cho ý & Follow-up)',
-        phrases: [
-          'Doing exercise: Well, one major benefit of exercise is that it is beneficial for our health. By exercising regularly, people can stay fit and reduce stress. It is also a relaxing way to take a break from work or study.',
-          'Learning English: Well, one major benefit of learning English is that it can create more job opportunities. It is also valuable for traveling because people can communicate with foreigners more easily. Another advantage is that it allows learners to access more information online.',
-          'Reading books: I think reading books is very valuable because it can help people improve their knowledge and vocabulary. It is also enjoyable and relaxing, especially after a busy day. By reading regularly, people can become more thoughtful and productive.',
+          'Hỏi thích/không (Do you like...?): I like [hoạt động] very much because I can [lợi ích 1] and [lợi ích 2].',
+          'Hỏi thói quen/lựa chọn (What sort of...?): People from my country prefer [lựa chọn] such as [ví dụ 1, 2] because they can [lý do].',
+          'Hỏi nguyên nhân (Why do you think...?): I think the reason why [vấn đề] is [nguyên nhân]. [Đối tượng] prefer to [V], so they often [hành động].',
         ],
       },
     ],
     sample: {
-      title: 'Công thức chuẩn cho mọi câu "What are the benefits / Why useful?"',
+      title: 'Bài mẫu chuẩn theo khung 6 dòng (Chủ đề: Traveling)',
       content:
-        'Công thức 3 vế: Lợi ích chính (Main benefit) → Lý do (Reason) → Kết quả (Result).\n• Nên nói: "One major benefit of reading books is that it improves knowledge and vocabulary. This allows people to communicate and learn more effectively."\n• Tránh nói chung chung: "Reading books is very good / has many benefits for everyone."',
+        'Some people believe that traveling is an essential experience that everyone should have more often.\nFirstly, traveling broadens our mind.\nSecondly, traveling widens our network.\nThirdly, it sharpens our skills.\nTo sum up, traveling is an essential experience that everyone should have more often.\n\nNow, I will answer follow-up questions:\n1. I like going away with my family very much because I can spend more time with my family and we can have more happy memories together.\n2. People from my country prefer eco-holidays such as camping, hiking, or going to the beach because they can live near nature and stay away from their busy life.\n3. I think the reason why young people choose different holiday destinations from other people is their interest. Young people prefer to explore new places, so they often go to the mountains and beaches to enjoy their holidays.',
     },
     checklist: [
-      { id: 's3-c1', text: 'Đi đủ 3 ý sẵn + 1 ý tự nghĩ bằng cụm nối gọn (One major benefit / Another advantage / On top of that)' },
-      { id: 's3-c2', text: 'Mỗi ý đều chốt bằng 1 câu Kết quả (This allows people to... / As a result...)' },
-      { id: 's3-c3', text: 'Trả lời Follow-up gọn 2–3 câu đúng khung Lợi ích + Lý do + Kết quả' },
+      { id: 's3-c1', text: 'Mở và Kết nhắc lại chính xác câu Topic sau "Some people believe that..." và "To sum up..."' },
+      { id: 's3-c2', text: 'Đi đủ 3 nhánh sơ đồ bằng Firstly / Secondly / Thirdly, it...' },
+      { id: 's3-c3', text: 'Đọc câu chuyển "Now, I will answer follow-up questions:" và trả lời đủ 3 câu hỏi phụ' },
     ],
     timerPresets: [
       { label: 'Chuẩn bị Part 3 (1 phút)', seconds: 60 },
