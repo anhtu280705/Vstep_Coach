@@ -23,6 +23,7 @@ import { ListeningPractice } from './ListeningPractice';
 import { ReadingPractice } from './ReadingPractice';
 import { SpeakingPractice } from './SpeakingPractice';
 import { Task2TemplateGuide } from './Task2TemplateGuide';
+import { Task1TemplateGuide } from './Task1TemplateGuide';
 import { SpeakingTemplateGuide } from './SpeakingTemplateGuide';
 
 const SKILL_HUE: Record<SkillType, string> = {
@@ -88,6 +89,9 @@ export const SkillsView: React.FC = () => {
   const guidesForSkill = SKILL_GUIDES.filter((g) => g.skill === activeSkill);
   const activeGuide =
     guidesForSkill.find((g) => g.id === selectedGuideId) ?? guidesForSkill[0];
+  const isTask1Guide =
+    activeGuide.id === 'writing-task1-informal' ||
+    activeGuide.id === 'writing-task1-formal';
   const isTask2Guide = activeGuide.id === 'writing-task2-opinion';
   const meta = SKILL_META[activeSkill];
   const progress = state.skillProgress[activeGuide.id];
@@ -297,6 +301,14 @@ export const SkillsView: React.FC = () => {
                   </>
                 )}
               </div>
+            ) : isTask1Guide ? (
+              <Task1TemplateGuide
+                initialTone={
+                  activeGuide.id === 'writing-task1-formal'
+                    ? 'formal'
+                    : 'informal'
+                }
+              />
             ) : isTask2Guide ? (
               <Task2TemplateGuide />
             ) : activeGuide.skill === 'speaking' ? (
