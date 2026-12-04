@@ -90,7 +90,6 @@ export const Sidebar: React.FC = () => {
             <div className="font-semibold text-[var(--text-primary)] leading-tight text-base">
               ATUS Coach
             </div>
-            <p className="text-xs text-[var(--text-muted)]">Mục tiêu B1–B2 · 14 ngày</p>
           </div>
         </div>
 
