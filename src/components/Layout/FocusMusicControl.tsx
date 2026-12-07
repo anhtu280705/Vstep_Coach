@@ -131,20 +131,15 @@ export const FocusMusicControl: React.FC = () => {
                       : 'border-transparent hover:bg-[var(--bg-raised)]'
                   }`}
                 >
-                  <div className="min-w-0">
-                    <div
-                      className={`text-xs font-medium truncate ${
-                        isActive
-                          ? 'text-[var(--accent)]'
-                          : 'text-[var(--text-primary)]'
-                      }`}
-                    >
-                      {track.label}
-                    </div>
-                    <div className="text-[11px] text-[var(--text-muted)] truncate">
-                      {track.desc}
-                    </div>
-                  </div>
+                  <span
+                    className={`min-w-0 text-xs font-medium truncate ${
+                      isActive
+                        ? 'text-[var(--accent)]'
+                        : 'text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {track.label}
+                  </span>
                   {isSelected && (
                     <Check
                       className={`w-3.5 h-3.5 shrink-0 ${
@@ -185,11 +180,6 @@ export const FocusMusicControl: React.FC = () => {
             <span className="w-8 text-right text-[11px] font-mono tabular-nums text-[var(--text-muted)] shrink-0">
               {audioState.muted ? 0 : volumePct}%
             </span>
-          </div>
-
-          {/* Footer hint */}
-          <div className="text-[11px] text-[var(--text-muted)] leading-tight">
-            Tự nhỏ tiếng khi nghe phát âm · Chạy offline
           </div>
         </div>
       )}
